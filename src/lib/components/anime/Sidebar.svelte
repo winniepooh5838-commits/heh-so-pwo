@@ -62,7 +62,7 @@
 		</button>
 
 		<a href="/" class="brand-link" aria-label="Nimeko home">
-			<span class="brand-wordmark">NIMEKO</span>
+			<img src="/nimeko-full.png" alt="Nimeko" class="brand-logo" />
 		</a>
 	</div>
 
@@ -123,8 +123,8 @@
 >
 	<div class="sidebar-top">
 		<div class="sidebar-header">
-			<a href="/" class="brand-link" onclick={() => (open = false)}>
-				<span class="brand-wordmark">NIMEKO</span>
+			<a href="/" class="brand-link" onclick={() => (open = false)} aria-label="Nimeko home">
+				<img src="/nimeko-full.png" alt="Nimeko" class="brand-logo-sidebar" />
 			</a>
 
 			<button
@@ -424,11 +424,18 @@
 		color: #f0f0f0;
 	}
 
-	.brand-wordmark {
-		font-size: 1.55rem;
-		font-weight: 800;
-		letter-spacing: 0.04em;
-		line-height: 1;
+	.brand-logo {
+		height: 2.35rem;
+		width: auto;
+		display: block;
+		object-fit: contain;
+	}
+
+	.brand-logo-sidebar {
+		height: 2.55rem;
+		width: auto;
+		display: block;
+		object-fit: contain;
 	}
 
 	.collapse-btn {

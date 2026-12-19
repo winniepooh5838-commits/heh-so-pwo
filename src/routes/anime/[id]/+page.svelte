@@ -156,8 +156,7 @@
 
 	<header class="shell topbar">
 		<a href="/" class="brand" aria-label="Nimeko home">
-			<img src="/nimeko.png" alt="Nimeko" class="brand-icon" />
-			<span class="fw-bold type-md">Nimeko</span>
+			<img src="/nimeko-full.png" alt="Nimeko" class="brand-logo" />
 		</a>
 
 		<div class="cluster" style:--cluster-gap="var(--space-2)">
@@ -414,11 +413,11 @@
 		color: var(--fg-primary);
 	}
 
-	.brand-icon {
-		width: 2rem;
-		height: 2rem;
+	.brand-logo {
+		height: 2.25rem;
+		width: auto;
+		display: block;
 		object-fit: contain;
-		flex-shrink: 0;
 	}
 
 	.nav-link {
