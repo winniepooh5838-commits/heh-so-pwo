@@ -7,9 +7,6 @@
 		HoloBadge,
 		HoloButton,
 		HoloCommand,
-		HoloDock,
-		HoloInput,
-		HoloPopover,
 		HoloToast,
 		Sidebar
 	} from '#lib';
@@ -27,7 +24,6 @@
 	} from '#lib/stores/watchlist.js';
 	import type { CommandItem } from '#lib/components/ui/HoloCommand.svelte';
 	import type { ToastItem } from '#lib/components/ui/HoloToast.svelte';
-	import type { DockAction } from '#lib/components/ui/HoloDock.svelte';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -112,8 +108,7 @@
 		isSearching = false;
 	}
 
-	function handleSearchInput(e: Event) {
-		const val = (e.currentTarget as HTMLInputElement).value;
+	function handleSearchValue(val: string) {
 		searchQuery = val;
 		if (searchTimer) clearTimeout(searchTimer);
 
@@ -127,6 +122,11 @@
 		} else {
 			runSearch('', selectedGenre);
 		}
+	}
+
+	function prevSpotlight() {
+		if (!spotlightPool.length) return;
+		spotlightIndex = (spotlightIndex - 1 + spotlightPool.length) % spotlightPool.length;
 	}
 
 	function selectGenre(genre: string) {
@@ -182,11 +182,6 @@
 		}))
 	]);
 
-	const dockActions = $derived<DockAction[]>([
-		{ id: 'cmd', label: 'Search', badge: '⌘K', onclick: () => (commandOpen = true) },
-		{ id: 'discover', label: 'Discover', onclick: () => (activeTab = 'discover') },
-		{ id: 'mylist', label: `List (${watchlist.length})`, onclick: () => (activeTab = 'mylist') }
-	]);
 </script>
 
 <div
@@ -198,77 +193,44 @@
 	<CursorAura enabled={true} />
 	<HoloCommand bind:open={commandOpen} items={commandItems} />
 	<HoloToast {toasts} ondismiss={dismissToast} />
-	<HoloDock actions={dockActions} />
 
 	<Sidebar
 		items={sidebarItems}
 		activeId={activeTab}
 		watchlistCount={watchlist.length}
+		searchValue={searchQuery}
+		onSearchInput={handleSearchValue}
 		onSelect={(id) => (activeTab = id)}
 		onOpenCommand={() => (commandOpen = true)}
 	/>
 
-	<div class="shell workspace">
-		<header class="topbar">
-			<div class="search-wrap">
-				<HoloInput
-					type="search"
-					placeholder="Search anime..."
-					value={searchQuery}
-					oninput={handleSearchInput}
-					aria-label="Search anime"
-				/>
-			</div>
-
-			<HoloPopover id="nimeko-theme" triggerLabel="Accent">
-				<div class="stack" style:--stack-gap="var(--space-4)">
-					<div class="stack" style:--stack-gap="var(--space-2)">
-						<span class="type-xs mono subtle">SINGLE ACCENT</span>
-						<div class="cluster" style:--cluster-gap="var(--space-2)">
-							{#each accentPresets as preset (preset.id)}
-								<HoloButton
-									variant={activeAccentId === preset.id ? 'prism' : 'mercury'}
-									size="sm"
-									onclick={() => (activeAccentId = preset.id)}
-								>
-									{preset.label}
-								</HoloButton>
-							{/each}
-						</div>
-					</div>
-
-					<div class="cluster" style:--cluster-gap="var(--space-2)">
-						<a href="/lab" class="lab-link type-xs mono subtle">Open Iridcury UI Lab →</a>
-					</div>
-				</div>
-			</HoloPopover>
-		</header>
-
-		<main class="main-content stack" style:--stack-gap="var(--space-10)">
+	<div class="workspace">
+		<main class="main-content stack" style:--stack-gap="var(--space-8)">
 		{#if activeTab === 'discover'}
 			{#if featured}
-				<div class="hero-wrap">
-					<AnimeHero
-						media={featured}
-						inWatchlist={featuredInWatchlist}
-						onToggleWatchlist={toggleWatchlist}
-					/>
-					{#if spotlightPool.length > 1}
-						<div class="spotlight-controls">
-							{#each spotlightPool as slide, i (slide.id)}
-								<button
-									type="button"
-									class="spotlight-dot"
-									data-active={i === spotlightIndex ? '' : undefined}
-									aria-label={`Spotlight ${i + 1}: ${getDisplayTitle(slide)}`}
-									onclick={() => (spotlightIndex = i)}
-								></button>
-							{/each}
-							<HoloButton variant="ghost" size="sm" onclick={nextSpotlight}>Next →</HoloButton>
-						</div>
-					{/if}
-				</div>
+				<AnimeHero
+					media={featured}
+					inWatchlist={featuredInWatchlist}
+					onToggleWatchlist={toggleWatchlist}
+					slideIndex={spotlightIndex}
+					slideTotal={spotlightPool.length}
+					onPrev={prevSpotlight}
+					onNext={nextSpotlight}
+				/>
 			{/if}
+
+			<div class="genre-strip">
+				{#each ANIME_GENRES as genre (genre)}
+					<button
+						type="button"
+						class="genre-chip"
+						data-active={selectedGenre === genre ? '' : undefined}
+						onclick={() => selectGenre(genre)}
+					>
+						{genre}
+					</button>
+				{/each}
+			</div>
 
 			{#if historyMedia.length > 0}
 				<AnimeShelf
@@ -408,29 +370,29 @@
 
 	.workspace {
 		flex: 1;
+		width: min(100% - 2rem, var(--container-max));
+		margin-inline: auto;
 		min-width: 0;
-		padding-bottom: 6.5rem;
+		padding-top: var(--space-3);
+		padding-bottom: var(--space-12);
 	}
 
-	.topbar {
-		position: relative;
-		z-index: 10;
+	.genre-strip {
 		display: flex;
-		flex-wrap: wrap;
 		align-items: center;
-		justify-content: space-between;
-		gap: var(--space-4);
-		padding-block: var(--space-4);
+		gap: 0.45rem;
+		overflow-x: auto;
+		padding-bottom: 0.25rem;
+		scrollbar-width: none;
 	}
 
-	.search-wrap {
-		width: min(100%, 22rem);
+	.genre-strip::-webkit-scrollbar {
+		display: none;
 	}
 
 	.main-content {
 		position: relative;
 		z-index: 2;
-		padding-top: var(--space-2);
 	}
 
 	.hero-wrap {

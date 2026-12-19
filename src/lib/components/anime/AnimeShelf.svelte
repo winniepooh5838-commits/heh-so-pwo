@@ -45,31 +45,25 @@
 <style>
 	.ui-shelf-grid {
 		display: grid;
-		grid-template-columns: repeat(auto-fill, minmax(min(100%, 10.5rem), 1fr));
-		gap: var(--space-5) var(--space-4);
-	}
-
-	.ui-shelf-row {
-		display: flex;
-		gap: var(--space-4);
-		overflow-x: auto;
-		padding-bottom: var(--space-2);
-		scroll-snap-type: x proximity;
-		scrollbar-width: none;
-	}
-
-	.ui-shelf-row::-webkit-scrollbar {
-		display: none;
-	}
-
-	.ui-shelf-row-item {
-		flex: 0 0 11.5rem;
-		scroll-snap-align: start;
+		grid-template-columns: repeat(auto-fill, minmax(min(100%, 9.75rem), 1fr));
+		gap: var(--space-5) var(--space-3);
 	}
 
 	@media (min-width: 64rem) {
 		.ui-shelf-grid {
 			grid-template-columns: repeat(6, minmax(0, 1fr));
+		}
+	}
+
+	@media (min-width: 82rem) {
+		.ui-shelf-grid {
+			grid-template-columns: repeat(7, minmax(0, 1fr));
+		}
+	}
+
+	@media (min-width: 100rem) {
+		.ui-shelf-grid {
+			grid-template-columns: repeat(8, minmax(0, 1fr));
 		}
 	}
 </style>

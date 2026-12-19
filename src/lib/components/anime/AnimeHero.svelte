@@ -7,9 +7,21 @@
 		media: AnimeMedia;
 		inWatchlist: boolean;
 		onToggleWatchlist: (media: AnimeMedia) => void;
+		slideIndex?: number;
+		slideTotal?: number;
+		onPrev?: () => void;
+		onNext?: () => void;
 	}
 
-	let { media, inWatchlist, onToggleWatchlist }: Props = $props();
+	let {
+		media,
+		inWatchlist,
+		onToggleWatchlist,
+		slideIndex = 0,
+		slideTotal = 0,
+		onPrev,
+		onNext
+	}: Props = $props();
 
 	const title = $derived(getDisplayTitle(media));
 	const synopsis = $derived.by(() => {
@@ -28,50 +40,56 @@
 		</div>
 	{/if}
 
-	<div class="ui-hero-content stack" style:--stack-gap="var(--space-4)">
-		<div class="cluster" style:--cluster-gap="var(--space-2)">
-			<HoloBadge variant="live">Spotlight</HoloBadge>
-			{#if media.averageScore}
-				<HoloBadge variant="chrome">{(media.averageScore / 10).toFixed(1)} Score</HoloBadge>
-			{/if}
-			{#if media.episodes}
-				<HoloBadge variant="mercury">{media.episodes} Episodes</HoloBadge>
-			{/if}
-			{#if studio}
-				<HoloBadge variant="prism">{studio}</HoloBadge>
+	<div class="ui-hero-top">
+		<HoloBadge variant="live">Spotlight</HoloBadge>
+		{#if slideTotal > 1 && onPrev && onNext}
+			<div class="ui-hero-pager mono">
+				<button type="button" class="pager-btn" aria-label="Previous spotlight" onclick={onPrev}>‹</button>
+				<span>{slideIndex + 1} / {slideTotal}</span>
+				<button type="button" class="pager-btn" aria-label="Next spotlight" onclick={onNext}>›</button>
+			</div>
+		{/if}
+	</div>
+
+	<div class="ui-hero-bottom">
+		<div class="ui-hero-content stack" style:--stack-gap="var(--space-3)">
+			<div class="cluster" style:--cluster-gap="var(--space-2)">
+				{#if media.format}
+					<HoloBadge variant="mercury">{media.format}</HoloBadge>
+				{/if}
+				{#if media.episodes}
+					<HoloBadge variant="mercury">{media.episodes} EP</HoloBadge>
+				{/if}
+				{#if media.averageScore}
+					<HoloBadge variant="chrome">{(media.averageScore / 10).toFixed(1)}</HoloBadge>
+				{/if}
+				{#if studio}
+					<HoloBadge variant="prism">{studio}</HoloBadge>
+				{/if}
+			</div>
+
+			<h1 class="ui-hero-title fw-bold">
+				{title}
+			</h1>
+
+			{#if synopsis}
+				<p class="type-sm muted ui-hero-synopsis">{synopsis}</p>
 			{/if}
 		</div>
 
-		<h1 class="ui-hero-title fw-bold">
-			{title}
-		</h1>
-
-		{#if synopsis}
-			<p class="type-sm muted ui-hero-synopsis">{synopsis}</p>
-		{/if}
-
-		{#if media.genres.length}
-			<div class="cluster" style:--cluster-gap="var(--space-2)">
-				{#each media.genres.slice(0, 4) as genre (genre)}
-					<span class="type-xs mono subtle">{genre.toUpperCase()}</span>
-				{/each}
-			</div>
-		{/if}
-
-		<div class="cluster" style:--cluster-gap="var(--space-3)" style="padding-top: 0.35rem;">
-			<a href={`/anime/${media.id}`} class="ui-hero-link">
-				<HoloButton variant="chrome" size="lg">
-					{media.trailer?.site === 'youtube' ? 'Watch Trailer' : 'Open Series'}
-				</HoloButton>
-			</a>
-
+		<div class="ui-hero-actions">
 			<HoloButton
 				variant={inWatchlist ? 'prism' : 'mercury'}
-				size="lg"
+				size="md"
 				onclick={() => onToggleWatchlist(media)}
 			>
-				{inWatchlist ? 'In My List' : '+ My List'}
+				{inWatchlist ? 'In My List' : '+ Details'}
 			</HoloButton>
+			<a href={`/anime/${media.id}`} class="ui-hero-link">
+				<HoloButton variant="chrome" size="md">
+					Watch Now
+				</HoloButton>
+			</a>
 		</div>
 	</div>
 </section>
@@ -80,11 +98,66 @@
 	.ui-hero {
 		position: relative;
 		overflow: hidden;
-		border-radius: var(--radius-xl);
+		border-radius: var(--radius-lg);
 		background: var(--bg-obsidian);
-		min-height: 25rem;
+		min-height: clamp(20rem, 42vh, 27rem);
 		display: flex;
+		flex-direction: column;
+		justify-content: space-between;
+	}
+
+	.ui-hero-top {
+		position: relative;
+		z-index: 2;
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		padding: 1rem 1.25rem;
+	}
+
+	.ui-hero-pager {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.4rem;
+		font-size: 0.72rem;
+		padding: 0.25rem 0.5rem;
+		border-radius: var(--radius-control);
+		background: rgba(17, 17, 17, 0.72);
+		backdrop-filter: blur(12px);
+		color: #ebebeb;
+	}
+
+	.pager-btn {
+		width: 1.35rem;
+		height: 1.35rem;
+		display: grid;
+		place-items: center;
+		border-radius: var(--radius-xs);
+		color: #ebebeb;
+		font-size: 1rem;
+		line-height: 1;
+	}
+
+	.pager-btn:hover {
+		background: rgba(255, 255, 255, 0.12);
+	}
+
+	.ui-hero-bottom {
+		position: relative;
+		z-index: 2;
+		display: flex;
+		flex-wrap: wrap;
 		align-items: flex-end;
+		justify-content: space-between;
+		gap: var(--space-4);
+		padding: clamp(1.25rem, 3vw, 2.25rem);
+	}
+
+	.ui-hero-actions {
+		display: flex;
+		align-items: center;
+		gap: var(--space-2);
+		flex-shrink: 0;
 	}
 
 	.ui-hero-media {
@@ -119,16 +192,13 @@
 	}
 
 	.ui-hero-content {
-		position: relative;
-		z-index: 2;
-		max-width: 40rem;
-		padding: clamp(1.75rem, 4vw, 3rem);
+		max-width: 44rem;
 	}
 
 	.ui-hero-title {
-		font-size: clamp(2rem, 4.4vw, 3.35rem);
-		line-height: 1.04;
-		letter-spacing: -0.035em;
+		font-size: clamp(1.85rem, 3.6vw, 2.85rem);
+		line-height: 1.06;
+		letter-spacing: -0.03em;
 	}
 
 	.ui-hero-synopsis {

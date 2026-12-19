@@ -119,7 +119,7 @@
 		--duration-med: 280ms;
 		--duration-slow: 560ms;
 
-		/* Container */
-		--container-max: 78rem;
+		/* Container — Wide Full-Bleed Desktop Scale */
+		--container-max: 112rem;
 	}
 }

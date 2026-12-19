@@ -10,6 +10,8 @@
 		items: SidebarItem[];
 		activeId: string;
 		watchlistCount?: number;
+		searchValue?: string;
+		onSearchInput?: (value: string) => void;
 		onSelect?: (id: string) => void;
 		onOpenCommand?: () => void;
 	}
@@ -18,6 +20,8 @@
 		items,
 		activeId,
 		watchlistCount = 0,
+		searchValue = '',
+		onSearchInput,
 		onSelect,
 		onOpenCommand
 	}: Props = $props();
@@ -58,13 +62,30 @@
 			</a>
 		</div>
 
+		{#if onSearchInput}
+			<div class="nav-search">
+				<svg class="nav-search-icon" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+					<circle cx="11" cy="11" r="8" />
+					<path d="m21 21-4.3-4.3" />
+				</svg>
+				<input
+					type="search"
+					value={searchValue}
+					placeholder="Search Anime"
+					aria-label="Search Anime"
+					class="nav-search-input"
+					oninput={(e) => onSearchInput?.((e.currentTarget as HTMLInputElement).value)}
+				/>
+				<kbd class="nav-search-kbd mono">⌘K</kbd>
+			</div>
+		{/if}
+
 		{#if onOpenCommand}
-			<button type="button" class="cmd-btn" onclick={onOpenCommand} aria-label="Search">
+			<button type="button" class="cmd-btn" onclick={onOpenCommand} aria-label="Command palette">
 				<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
 					<circle cx="11" cy="11" r="8" />
 					<path d="m21 21-4.3-4.3" />
 				</svg>
-				<span class="cmd-kbd mono">⌘K</span>
 			</button>
 		{/if}
 	</div>
@@ -230,13 +251,63 @@
 	}
 
 	.topbar-inner {
-		width: min(100% - 2 * var(--space-5), var(--container-max));
+		width: min(100% - 2rem, var(--container-max));
 		margin-inline: auto;
-		height: 3.75rem;
+		height: 3.6rem;
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
 		gap: var(--space-4);
+	}
+
+	.nav-search {
+		position: relative;
+		flex: 1;
+		max-width: 24rem;
+		display: flex;
+		align-items: center;
+		height: 2.3rem;
+		padding-inline: 0.75rem;
+		gap: 0.55rem;
+		border-radius: 0.5rem;
+		background: #141414;
+		box-shadow: 0 8px 20px -12px rgba(0, 0, 0, 0.7);
+		transition: background 160ms ease;
+	}
+
+	.nav-search:focus-within {
+		background: #181818;
+	}
+
+	.nav-search-icon {
+		color: #8c8c8c;
+		flex-shrink: 0;
+	}
+
+	.nav-search-input {
+		flex: 1;
+		min-width: 0;
+		border: 0;
+		background: transparent;
+		color: #f0f0f0;
+		font-size: 0.84rem;
+		outline: none;
+	}
+
+	.nav-search-input::placeholder {
+		color: #8c8c8c;
+	}
+
+	.nav-search-kbd {
+		font-size: 0.68rem;
+		color: #8c8c8c;
+		flex-shrink: 0;
+	}
+
+	@media (max-width: 44rem) {
+		.nav-search {
+			display: none;
+		}
 	}
 
 	.topbar-left {
