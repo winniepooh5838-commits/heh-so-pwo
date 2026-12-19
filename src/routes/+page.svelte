@@ -44,7 +44,6 @@
 	];
 
 	const sidebarItems = [
-		{ id: 'search', label: 'Search', icon: 'search' as const },
 		{ id: 'discover', label: 'Home', icon: 'home' as const },
 		{ id: 'browse', label: 'Browse', icon: 'browse' as const },
 		{ id: 'trending', label: 'Trending', icon: 'trending' as const },
@@ -212,6 +211,26 @@
 	/>
 
 	<div class="workspace">
+		<div class="workspace-search">
+			<div class="search-bar">
+				<svg class="search-icon" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+					<circle cx="11" cy="11" r="8" />
+					<path d="m21 21-4.3-4.3" />
+				</svg>
+				<input
+					type="search"
+					value={searchQuery}
+					placeholder="Search Anime"
+					aria-label="Search Anime"
+					class="search-input"
+					oninput={(e) => handleSearchValue((e.currentTarget as HTMLInputElement).value)}
+				/>
+				<button type="button" class="search-kbd mono" onclick={() => (commandOpen = true)} aria-label="Open command palette">
+					⌘K
+				</button>
+			</div>
+		</div>
+
 		<main class="main-content stack" style:--stack-gap="var(--space-8)">
 		{#if activeTab === 'discover'}
 			{#if featured}
@@ -377,7 +396,64 @@
 	.workspace {
 		flex: 1;
 		min-width: 0;
-		padding: 1.25rem clamp(1rem, 2.5vw, 2rem) 4rem;
+		padding: 0.9rem clamp(1rem, 2.5vw, 2rem) 4rem;
+	}
+
+	.workspace-search {
+		display: flex;
+		justify-content: center;
+		margin-bottom: 1rem;
+	}
+
+	.search-bar {
+		display: flex;
+		align-items: center;
+		gap: 0.55rem;
+		width: min(100%, 28rem);
+		height: 2.4rem;
+		padding-inline: 0.8rem;
+		border-radius: 0.5rem;
+		background: #141414;
+		box-shadow:
+			0 12px 26px -14px rgba(0, 0, 0, 0.82),
+			0 2px 6px -2px rgba(0, 0, 0, 0.6);
+		transition: background 160ms ease;
+	}
+
+	.search-bar:focus-within {
+		background: #181818;
+	}
+
+	.search-icon {
+		color: #8c8c8c;
+		flex-shrink: 0;
+	}
+
+	.search-input {
+		flex: 1;
+		min-width: 0;
+		border: 0;
+		background: transparent;
+		color: #f0f0f0;
+		font-size: 0.86rem;
+		outline: none;
+	}
+
+	.search-input::placeholder {
+		color: #8c8c8c;
+	}
+
+	.search-kbd {
+		border: 0;
+		background: transparent;
+		color: #8c8c8c;
+		font-size: 0.7rem;
+		cursor: pointer;
+		flex-shrink: 0;
+	}
+
+	.search-kbd:hover {
+		color: #f0f0f0;
 	}
 
 	@media (max-width: 52rem) {
