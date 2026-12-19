@@ -20,63 +20,33 @@
 	let navEl = $state<HTMLElement | undefined>(undefined);
 	let itemEls: Record<string, HTMLElement | null> = {};
 	let underlineLeft = $state(0);
-	let underlineWidth = $state(0);
+	let underlineWidth = $state(24);
 	let ready = $state(false);
-	let hovered = $state(false);
 
 	function measure() {
 		const el = itemEls[activeId];
-		if (!el || !navEl) return;
-		const navRect = navEl.getBoundingClientRect();
-		const elRect = el.getBoundingClientRect();
-		underlineLeft = elRect.left - navRect.left + 6;
-		underlineWidth = Math.max(18, elRect.width - 12);
+		if (!el) return;
+		const iconEl = el.querySelector('.nav-svg') as HTMLElement | null;
+		const targetLeft = el.offsetLeft + (iconEl ? iconEl.offsetLeft : 0);
+		const targetWidth = iconEl ? iconEl.offsetWidth + 8 : el.offsetWidth;
+		underlineLeft = targetLeft - 4;
+		underlineWidth = Math.max(22, targetWidth);
 		ready = true;
 	}
 
 	$effect(() => {
 		void activeId;
 		void items;
-		measure();
+		const id = requestAnimationFrame(() => measure());
+		const settle = setTimeout(() => measure(), 320);
+		return () => {
+			cancelAnimationFrame(id);
+			clearTimeout(settle);
+		};
 	});
 
 	onMount(() => {
 		measure();
-		if (!navEl) return;
-
-		let rafId = 0;
-		const syncLoop = () => {
-			measure();
-			if (hovered) {
-				rafId = requestAnimationFrame(syncLoop);
-			}
-		};
-
-		const ro = new ResizeObserver(measure);
-		ro.observe(navEl);
-
-		const onEnter = () => {
-			hovered = true;
-			cancelAnimationFrame(rafId);
-			rafId = requestAnimationFrame(syncLoop);
-		};
-		const onLeave = () => {
-			setTimeout(() => {
-				hovered = false;
-				cancelAnimationFrame(rafId);
-				measure();
-			}, 360);
-		};
-
-		navEl.addEventListener('pointerenter', onEnter);
-		navEl.addEventListener('pointerleave', onLeave);
-
-		return () => {
-			ro.disconnect();
-			cancelAnimationFrame(rafId);
-			navEl?.removeEventListener('pointerenter', onEnter);
-			navEl?.removeEventListener('pointerleave', onLeave);
-		};
 	});
 </script>
 
@@ -243,20 +213,21 @@
 		gap: 0.7rem;
 	}
 
-	/* Single shared gliding white underline */
+	/* Single shared smoothly sliding white underline */
 	.nav-underline {
 		position: absolute;
 		left: 0;
 		bottom: 0;
 		height: 2px;
-		border-radius: 1px;
+		border-radius: 2px;
 		background: #f0f0f0;
 		opacity: 0;
+		will-change: transform, width;
 		pointer-events: none;
 		transition:
-			transform 320ms cubic-bezier(0.22, 1, 0.36, 1),
-			width 320ms cubic-bezier(0.22, 1, 0.36, 1),
-			opacity 180ms ease;
+			transform 380ms cubic-bezier(0.22, 1, 0.36, 1),
+			width 380ms cubic-bezier(0.22, 1, 0.36, 1),
+			opacity 160ms ease;
 	}
 
 	.nav-underline[data-ready] {
