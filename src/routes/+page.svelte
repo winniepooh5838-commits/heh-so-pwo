@@ -48,11 +48,10 @@
 	];
 
 	const sidebarItems = [
-		{ id: 'discover', label: 'Discover', icon: 'discover' as const },
-		{ id: 'browse', label: 'Browse', icon: 'browse' as const },
+		{ id: 'discover', label: 'Home', icon: 'discover' as const },
+		{ id: 'browse', label: 'Trending', icon: 'browse' as const },
 		{ id: 'mylist', label: 'My List', icon: 'mylist' as const },
-		{ id: 'lab', label: 'UI Lab', icon: 'lab' as const, href: '/lab' },
-		{ id: 'settings', label: 'Settings', icon: 'settings' as const }
+		{ id: 'lab', label: 'Iridcury Lab', icon: 'lab' as const, href: '/lab' }
 	];
 
 	let activeTab = $state('discover');
@@ -204,13 +203,8 @@
 	<Sidebar
 		items={sidebarItems}
 		activeId={activeTab}
-		onSelect={(id) => {
-			if (id === 'settings') {
-				commandOpen = true;
-				return;
-			}
-			activeTab = id;
-		}}
+		watchlistCount={watchlist.length}
+		onSelect={(id) => (activeTab = id)}
 		onOpenCommand={() => (commandOpen = true)}
 	/>
 

@@ -1,6 +1,4 @@
 <script lang="ts">
-	import { onMount } from 'svelte';
-
 	export interface SidebarItem {
 		id: string;
 		label: string;
@@ -11,153 +9,53 @@
 	interface Props {
 		items: SidebarItem[];
 		activeId: string;
+		watchlistCount?: number;
 		onSelect?: (id: string) => void;
 		onOpenCommand?: () => void;
 	}
 
-	let { items, activeId, onSelect, onOpenCommand }: Props = $props();
+	let {
+		items,
+		activeId,
+		watchlistCount = 0,
+		onSelect,
+		onOpenCommand
+	}: Props = $props();
 
-	let navEl = $state<HTMLElement | undefined>(undefined);
-	let underlineEl = $state<HTMLSpanElement | undefined>(undefined);
-	let itemEls: Record<string, HTMLElement | null> = {};
+	let open = $state(false);
 
-	let currentLeft = 0;
-	let currentWidth = 0;
-	let initialized = false;
-	let rafId = 0;
-
-	function getTargetBounds() {
-		const el = itemEls[activeId];
-		if (!el || !navEl) return null;
-		const navRect = navEl.getBoundingClientRect();
-		const elRect = el.getBoundingClientRect();
-		return {
-			left: elRect.left - navRect.left + 4,
-			width: Math.max(20, elRect.width - 8)
-		};
+	function handleSelect(id: string) {
+		open = false;
+		onSelect?.(id);
 	}
 
-	function tick() {
-		const target = getTargetBounds();
-		if (target && underlineEl) {
-			if (!initialized) {
-				currentLeft = target.left;
-				currentWidth = target.width;
-				initialized = true;
-			} else {
-				const ease = 0.11;
-				currentLeft += (target.left - currentLeft) * ease;
-				currentWidth += (target.width - currentWidth) * ease;
-				if (Math.abs(target.left - currentLeft) < 0.1) currentLeft = target.left;
-				if (Math.abs(target.width - currentWidth) < 0.1) currentWidth = target.width;
-			}
-			underlineEl.style.transform = `translate3d(${currentLeft.toFixed(2)}px, 0, 0)`;
-			underlineEl.style.width = `${currentWidth.toFixed(2)}px`;
-			underlineEl.style.opacity = '1';
-		}
-		rafId = requestAnimationFrame(tick);
+	function handleKeydown(e: KeyboardEvent) {
+		if (e.key === 'Escape' && open) open = false;
 	}
-
-	onMount(() => {
-		rafId = requestAnimationFrame(tick);
-		return () => cancelAnimationFrame(rafId);
-	});
 </script>
 
-<header data-slot="nimeko-topbar" class="topbar-nav">
+<svelte:window onkeydown={handleKeydown} />
+
+<!-- Closed State: Minimal Top Bar with Hamburger + Nimeko Brand -->
+<header data-slot="nimeko-topbar" class="topbar">
 	<div class="topbar-inner">
 		<div class="topbar-left">
+			<button
+				type="button"
+				class="hamburger-btn"
+				aria-label="Open navigation menu"
+				aria-expanded={open}
+				onclick={() => (open = true)}
+			>
+				<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+					<path d="M4 7h16M4 12h16M4 17h16" />
+				</svg>
+			</button>
+
 			<a href="/" class="brand" aria-label="Nimeko home">
 				<img src="/nimeko.png" alt="Nimeko" class="brand-icon" />
+				<span class="fw-bold type-md brand-wordmark">Nimeko</span>
 			</a>
-
-			<nav bind:this={navEl} class="icon-nav" aria-label="Primary navigation">
-				<span bind:this={underlineEl} class="nav-underline" aria-hidden="true"></span>
-
-				{#each items as item (item.id)}
-					{@const active = activeId === item.id}
-					{#if item.href}
-						<a
-							bind:this={itemEls[item.id]}
-							href={item.href}
-							class="icon-nav-item"
-							data-active={active ? '' : undefined}
-							aria-label={item.label}
-						>
-							<span class="nav-svg" aria-hidden="true">
-								{#if item.icon === 'discover'}
-									<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-										<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z" />
-										<path d="M14 2v6h6" />
-										<path d="m10 13-2 2 2 2M14 13l2 2-2 2" />
-									</svg>
-								{:else if item.icon === 'browse'}
-									<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-										<circle cx="12" cy="12" r="10" />
-										<path d="M2 12h20" />
-										<path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10Z" />
-									</svg>
-								{:else if item.icon === 'mylist'}
-									<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-										<path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z" />
-									</svg>
-								{:else if item.icon === 'lab'}
-									<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-										<polyline points="16 18 22 12 16 6" />
-										<polyline points="8 6 2 12 8 18" />
-									</svg>
-								{:else}
-									<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-										<circle cx="12" cy="12" r="3" />
-										<path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z" />
-									</svg>
-								{/if}
-							</span>
-							<span class="nav-label"><span>{item.label}</span></span>
-						</a>
-					{:else}
-						<button
-							bind:this={itemEls[item.id]}
-							type="button"
-							class="icon-nav-item"
-							data-active={active ? '' : undefined}
-							aria-label={item.label}
-							onclick={() => onSelect?.(item.id)}
-						>
-							<span class="nav-svg" aria-hidden="true">
-								{#if item.icon === 'discover'}
-									<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-										<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z" />
-										<path d="M14 2v6h6" />
-										<path d="m10 13-2 2 2 2M14 13l2 2-2 2" />
-									</svg>
-								{:else if item.icon === 'browse'}
-									<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-										<circle cx="12" cy="12" r="10" />
-										<path d="M2 12h20" />
-										<path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10Z" />
-									</svg>
-								{:else if item.icon === 'mylist'}
-									<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-										<path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z" />
-									</svg>
-								{:else if item.icon === 'lab'}
-									<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-										<polyline points="16 18 22 12 16 6" />
-										<polyline points="8 6 2 12 8 18" />
-									</svg>
-								{:else}
-									<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-										<circle cx="12" cy="12" r="3" />
-										<path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z" />
-									</svg>
-								{/if}
-							</span>
-							<span class="nav-label"><span>{item.label}</span></span>
-						</button>
-					{/if}
-				{/each}
-			</nav>
 		</div>
 
 		{#if onOpenCommand}
@@ -172,21 +70,169 @@
 	</div>
 </header>
 
+<!-- Backdrop -->
+<div
+	class="drawer-backdrop"
+	data-open={open ? '' : undefined}
+	aria-hidden="true"
+	onclick={() => (open = false)}
+></div>
+
+<!-- Slide-Out Sidebar Drawer -->
+<aside
+	data-slot="nimeko-sidebar"
+	data-open={open ? '' : undefined}
+	class="drawer"
+	aria-label="Navigation menu"
+>
+	<div class="drawer-header">
+		<a href="/" class="brand" onclick={() => (open = false)}>
+			<img src="/nimeko.png" alt="Nimeko" class="brand-icon" />
+			<span class="fw-bold type-md brand-wordmark">Nimeko</span>
+		</a>
+
+		<button
+			type="button"
+			class="close-btn"
+			aria-label="Close navigation menu"
+			onclick={() => (open = false)}
+		>
+			<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+				<path d="M18 6 6 18M6 6l12 12" />
+			</svg>
+		</button>
+	</div>
+
+	<nav class="drawer-nav">
+		{#each items as item (item.id)}
+			{@const active = activeId === item.id}
+			{#if item.href}
+				<a
+					href={item.href}
+					class="drawer-item"
+					data-active={active ? '' : undefined}
+					onclick={() => (open = false)}
+				>
+					<span class="item-icon" aria-hidden="true">
+						{#if item.icon === 'discover'}
+							<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+								<path d="m3 10 9-7 9 7v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z" />
+								<path d="M9 22V12h6v10" />
+							</svg>
+						{:else if item.icon === 'browse'}
+							<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+								<polyline points="22 7 13.5 15.5 8.5 10.5 2 17" />
+								<polyline points="16 7 22 7 22 13" />
+							</svg>
+						{:else if item.icon === 'mylist'}
+							<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+								<path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z" />
+							</svg>
+						{:else if item.icon === 'lab'}
+							<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+								<polyline points="16 18 22 12 16 6" />
+								<polyline points="8 6 2 12 8 18" />
+							</svg>
+						{:else}
+							<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+								<circle cx="12" cy="12" r="3" />
+								<path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z" />
+							</svg>
+						{/if}
+					</span>
+					<span class="item-label">{item.label}</span>
+				</a>
+			{:else}
+				<button
+					type="button"
+					class="drawer-item"
+					data-active={active ? '' : undefined}
+					onclick={() => handleSelect(item.id)}
+				>
+					<span class="item-icon" aria-hidden="true">
+						{#if item.icon === 'discover'}
+							<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+								<path d="m3 10 9-7 9 7v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z" />
+								<path d="M9 22V12h6v10" />
+							</svg>
+						{:else if item.icon === 'browse'}
+							<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+								<polyline points="22 7 13.5 15.5 8.5 10.5 2 17" />
+								<polyline points="16 7 22 7 22 13" />
+							</svg>
+						{:else if item.icon === 'mylist'}
+							<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+								<path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z" />
+							</svg>
+						{:else if item.icon === 'lab'}
+							<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+								<polyline points="16 18 22 12 16 6" />
+								<polyline points="8 6 2 12 8 18" />
+							</svg>
+						{:else}
+							<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+								<circle cx="12" cy="12" r="3" />
+								<path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z" />
+							</svg>
+						{/if}
+					</span>
+					<span class="item-label">{item.label}</span>
+					{#if item.id === 'mylist' && watchlistCount > 0}
+						<span class="item-badge mono">{watchlistCount}</span>
+					{/if}
+				</button>
+			{/if}
+		{/each}
+	</nav>
+
+	<div class="drawer-footer">
+		<div class="footer-meta type-xs subtle">
+			<span>AniList</span>
+			<span>·</span>
+			<span>Nimeko</span>
+		</div>
+
+		<div class="footer-row">
+			<div class="footer-profile">
+				<img src="/nimeko.png" alt="" class="footer-avatar" />
+				<span class="type-sm fw-semibold">Iridcury</span>
+			</div>
+
+			{#if onOpenCommand}
+				<button
+					type="button"
+					class="close-btn"
+					aria-label="Open settings and command palette"
+					onclick={() => {
+						open = false;
+						onOpenCommand?.();
+					}}
+				>
+					<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+						<circle cx="12" cy="12" r="3" />
+						<path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z" />
+					</svg>
+				</button>
+			{/if}
+		</div>
+	</div>
+</aside>
+
 <style>
-	.topbar-nav {
+	.topbar {
 		position: sticky;
 		top: 0;
 		z-index: 30;
 		width: 100%;
-		background: rgba(17, 17, 17, 0.88);
-		backdrop-filter: blur(18px);
-		-webkit-backdrop-filter: blur(18px);
+		background: rgba(10, 10, 10, 0.85);
+		backdrop-filter: blur(16px);
+		-webkit-backdrop-filter: blur(16px);
 	}
 
 	.topbar-inner {
 		width: min(100% - 2 * var(--space-5), var(--container-max));
 		margin-inline: auto;
-		height: 3.5rem;
+		height: 3.75rem;
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
@@ -196,120 +242,61 @@
 	.topbar-left {
 		display: flex;
 		align-items: center;
-		gap: 1.5rem;
+		gap: 0.9rem;
+	}
+
+	.hamburger-btn {
+		width: 2.35rem;
+		height: 2.35rem;
+		display: grid;
+		place-items: center;
+		border-radius: 0.5rem;
+		border: 1px solid rgba(255, 255, 255, 0.08);
+		background: #141414;
+		color: #ebebeb;
+		cursor: pointer;
+		transition:
+			background 160ms ease,
+			border-color 160ms ease;
+	}
+
+	.hamburger-btn:hover {
+		background: #181818;
+		border-color: rgba(255, 255, 255, 0.14);
 	}
 
 	.brand {
 		display: inline-flex;
 		align-items: center;
+		gap: 0.55rem;
 		text-decoration: none;
-		flex-shrink: 0;
+		color: #f0f0f0;
 	}
 
 	.brand-icon {
-		width: 1.75rem;
-		height: 1.75rem;
+		width: 1.85rem;
+		height: 1.85rem;
 		object-fit: contain;
 	}
 
-	.icon-nav {
-		position: relative;
-		display: flex;
-		align-items: center;
-		gap: 0.7rem;
-	}
-
-	/* Single shared slower, thinner rAF-gliding underline */
-	.nav-underline {
-		position: absolute;
-		left: 0;
-		bottom: 0;
-		height: 1.5px;
-		border-radius: 1px;
-		background: #f0f0f0;
-		opacity: 0;
-		will-change: transform, width;
-		pointer-events: none;
-	}
-
-	.icon-nav-item {
-		position: relative;
-		display: inline-flex;
-		align-items: center;
-		height: 2.35rem;
-		padding-inline: 0.45rem;
-		border: 0;
-		background: transparent;
-		text-decoration: none;
-		color: #8c8c8c;
-		font-size: 0.85rem;
-		font-weight: 500;
-		white-space: nowrap;
-		cursor: pointer;
-		transition: color 200ms cubic-bezier(0.22, 1, 0.36, 1);
-	}
-
-	.nav-svg {
-		display: inline-flex;
-		align-items: center;
-		justify-content: center;
-		flex-shrink: 0;
-	}
-
-	.nav-label {
-		display: inline-grid;
-		grid-template-columns: 0fr;
-		overflow: hidden;
-		margin-left: 0;
-		opacity: 0;
-		transform: translateX(-8px);
-		filter: blur(2.5px);
-		color: #ebebeb;
-		transition:
-			grid-template-columns 480ms cubic-bezier(0.22, 1, 0.36, 1),
-			opacity 420ms cubic-bezier(0.22, 1, 0.36, 1),
-			transform 480ms cubic-bezier(0.22, 1, 0.36, 1),
-			filter 420ms cubic-bezier(0.22, 1, 0.36, 1),
-			margin-left 440ms cubic-bezier(0.22, 1, 0.36, 1) !important;
-	}
-
-	.nav-label > span {
-		min-width: 0;
-		overflow: hidden;
-		white-space: nowrap;
-	}
-
-	.icon-nav-item:hover {
-		color: #ebebeb;
-	}
-
-	.icon-nav-item:hover .nav-label,
-	.icon-nav-item:focus-visible .nav-label {
-		grid-template-columns: 1fr;
-		opacity: 1;
-		transform: translateX(0);
-		filter: blur(0);
-		margin-left: 0.48rem;
-	}
-
-	.icon-nav-item[data-active] {
-		color: #f0f0f0;
+	.brand-wordmark {
+		letter-spacing: -0.025em;
 	}
 
 	.cmd-btn {
 		display: inline-flex;
 		align-items: center;
 		gap: 0.5rem;
-		height: 2rem;
-		padding-inline: 0.6rem;
+		height: 2.15rem;
+		padding-inline: 0.65rem;
 		border: 0;
-		border-radius: var(--radius-control);
+		border-radius: 0.5rem;
 		background: rgba(24, 24, 24, 0.6);
 		color: #8c8c8c;
 		font-size: 0.78rem;
 		transition:
-			background var(--duration-fast) var(--ease-mercury),
-			color var(--duration-fast) var(--ease-mercury);
+			background 160ms ease,
+			color 160ms ease;
 	}
 
 	.cmd-btn:hover {
@@ -319,6 +306,184 @@
 
 	.cmd-kbd {
 		font-size: 0.68rem;
+	}
+
+	/* Backdrop */
+	.drawer-backdrop {
+		position: fixed;
+		inset: 0;
+		z-index: 45;
+		background: rgba(0, 0, 0, 0.58);
+		backdrop-filter: blur(4px);
+		-webkit-backdrop-filter: blur(4px);
+		opacity: 0;
+		pointer-events: none;
+		transition: opacity 260ms cubic-bezier(0.22, 1, 0.36, 1) !important;
+	}
+
+	.drawer-backdrop[data-open] {
+		opacity: 1;
+		pointer-events: auto;
+	}
+
+	/* Slide-out Drawer */
+	.drawer {
+		position: fixed;
+		top: 0;
+		left: 0;
+		bottom: 0;
+		z-index: 50;
+		width: min(86vw, 17.5rem);
+		display: flex;
+		flex-direction: column;
+		justify-content: space-between;
+		background: #111111;
+		border-right: 1px solid rgba(255, 255, 255, 0.03);
+		color: #ebebeb;
+		transform: translateX(-100%);
+		transition: transform 300ms cubic-bezier(0.22, 1, 0.36, 1) !important;
+	}
+
+	.drawer[data-open] {
+		transform: translateX(0);
+	}
+
+	.drawer-header {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		padding: 1rem 1rem 0.9rem;
+		border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+	}
+
+	.close-btn {
+		width: 2.15rem;
+		height: 2.15rem;
+		border-radius: 9999px;
+		border: 1px solid rgba(255, 255, 255, 0.08);
+		background: #161616;
+		color: #ebebeb;
+		display: grid;
+		place-items: center;
+		cursor: pointer;
+		transition: background 160ms ease;
+	}
+
+	.close-btn:hover {
+		background: #1e1e1e;
+	}
+
+	.drawer-nav {
+		flex: 1;
+		display: flex;
+		flex-direction: column;
+		gap: 0.4rem;
+		padding: 0.9rem 0.75rem;
+		overflow-y: auto;
+	}
+
+	.drawer-item {
+		position: relative;
+		display: flex;
+		align-items: center;
+		gap: 0.85rem;
+		width: 100%;
+		height: 2.95rem;
+		padding-inline: 1rem;
+		border-radius: 0.65rem;
+		border: 0;
+		background: transparent;
+		text-align: left;
+		text-decoration: none;
+		color: #ebebeb;
+		font-size: 0.92rem;
+		font-weight: 550;
+		cursor: pointer;
+		transition:
+			background 160ms ease,
+			color 160ms ease;
+	}
+
+	.drawer-item:hover {
+		background: rgba(24, 24, 24, 0.6);
+		color: #f0f0f0;
+	}
+
+	.drawer-item[data-active] {
+		background: color-mix(in oklab, var(--accent) 14%, #181818);
+		color: var(--accent-bright);
+	}
+
+	.drawer-item[data-active]::after {
+		content: '';
+		position: absolute;
+		top: 0.45rem;
+		bottom: 0.45rem;
+		right: 0;
+		width: 2.5px;
+		border-radius: 2px;
+		background: var(--accent-bright);
+	}
+
+	.item-icon {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		flex-shrink: 0;
 		color: #8c8c8c;
+	}
+
+	.drawer-item:hover .item-icon {
+		color: #ebebeb;
+	}
+
+	.drawer-item[data-active] .item-icon {
+		color: var(--accent-bright);
+	}
+
+	.item-label {
+		flex: 1;
+	}
+
+	.item-badge {
+		font-size: 0.7rem;
+		padding: 0.14rem 0.45rem;
+		border-radius: var(--radius-xs);
+		background: #111111;
+		color: #ebebeb;
+	}
+
+	.drawer-footer {
+		display: flex;
+		flex-direction: column;
+		gap: 0.75rem;
+		padding: 0.9rem 1rem 1.05rem;
+		border-top: 1px solid rgba(255, 255, 255, 0.04);
+	}
+
+	.footer-meta {
+		display: flex;
+		align-items: center;
+		gap: 0.45rem;
+		color: #8c8c8c;
+	}
+
+	.footer-row {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+	}
+
+	.footer-profile {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.6rem;
+		color: #f0f0f0;
+	}
+
+	.footer-avatar {
+		width: 1.65rem;
+		height: 1.65rem;
+		object-fit: contain;
 	}
 </style>
