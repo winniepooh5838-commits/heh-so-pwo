@@ -226,7 +226,7 @@
 	<div class="sidebar-footer">
 		<div class="footer-pills">
 			<span class="pill-chip">
-				<svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor" aria-hidden="true">
+				<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true">
 					<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z" />
 				</svg>
 				<span>{watchlistCount}</span>
@@ -463,15 +463,15 @@
 		align-items: center;
 		gap: 0.7rem;
 		width: 100%;
-		height: 2.2rem;
-		padding-inline: 0.65rem;
+		height: 2.5rem;
+		padding-inline: 0.72rem;
 		border-radius: 0.25rem;
 		border: 0;
 		outline: none;
 		background: transparent;
 		text-decoration: none;
 		text-align: left;
-		font-size: 0.88rem;
+		font-size: 0.92rem;
 		font-weight: 500;
 		color: #8c8c8c;
 		cursor: pointer;
@@ -547,14 +547,14 @@
 		display: inline-flex;
 		align-items: center;
 		justify-content: center;
-		gap: 0.4rem;
-		height: 2.1rem;
-		padding-inline: 0.78rem;
-		border-radius: 0.25rem;
+		gap: 0.5rem;
+		height: 2.55rem;
+		padding-inline: 1rem;
+		border-radius: 0.375rem;
 		border: 0;
 		background: #181818;
 		color: #f0f0f0;
-		font-size: 0.78rem;
+		font-size: 0.88rem;
 		font-weight: 600;
 		white-space: nowrap;
 	}
