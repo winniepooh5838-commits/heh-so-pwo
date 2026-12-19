@@ -266,10 +266,10 @@
 		filter: blur(2.5px);
 		color: #ebebeb;
 		transition:
-			grid-template-columns 480ms cubic-bezier(0.22, 1, 0.36, 1) !important,
-			opacity 420ms cubic-bezier(0.22, 1, 0.36, 1) !important,
-			transform 480ms cubic-bezier(0.22, 1, 0.36, 1) !important,
-			filter 420ms cubic-bezier(0.22, 1, 0.36, 1) !important,
+			grid-template-columns 480ms cubic-bezier(0.22, 1, 0.36, 1),
+			opacity 420ms cubic-bezier(0.22, 1, 0.36, 1),
+			transform 480ms cubic-bezier(0.22, 1, 0.36, 1),
+			filter 420ms cubic-bezier(0.22, 1, 0.36, 1),
 			margin-left 440ms cubic-bezier(0.22, 1, 0.36, 1) !important;
 	}
 
