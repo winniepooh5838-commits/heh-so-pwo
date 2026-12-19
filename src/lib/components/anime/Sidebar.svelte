@@ -245,15 +245,16 @@
 		top: 0;
 		z-index: 30;
 		width: 100%;
-		background: rgba(10, 10, 10, 0.85);
+		background: rgba(10, 10, 10, 0.88);
+		border-bottom: 1px solid rgba(255, 255, 255, 0.05);
 		backdrop-filter: blur(16px);
 		-webkit-backdrop-filter: blur(16px);
 	}
 
 	.topbar-inner {
-		width: min(100% - 2rem, var(--container-max));
-		margin-inline: auto;
+		width: 100%;
 		height: 3.6rem;
+		padding-inline: 1rem;
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
