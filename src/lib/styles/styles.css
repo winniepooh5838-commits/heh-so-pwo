@@ -1,0 +1,353 @@
+@layer components-exception {
+	/* =========================================================================
+	 * 1. LASER-ETCHED PEARL (White-First Hidden Micro-Optics)
+	 * Matte chalk-white slabs with a hidden precision micro-grid that ONLY
+	 * reveals itself inside the cursor's optical spotlight.
+	 * ========================================================================= */
+	[data-style='etched'] .mercury-surface {
+		background: linear-gradient(165deg, oklch(0.995 0 0), oklch(0.962 0 0));
+		box-shadow: none;
+	}
+
+	[data-style='etched'] .mercury-surface::before {
+		content: '';
+		position: absolute;
+		inset: 0;
+		border-radius: inherit;
+		background-image:
+			radial-gradient(oklch(0.15 0 0 / 0.24) 1px, transparent 1px),
+			repeating-linear-gradient(
+				45deg,
+				color-mix(in oklab, var(--accent) 18%, transparent) 0 1px,
+				transparent 1px 11px
+			);
+		background-size:
+			14px 14px,
+			auto;
+		-webkit-mask-image: radial-gradient(
+			240px circle at var(--mx) var(--my),
+			black 0%,
+			rgba(0, 0, 0, 0.55) 46%,
+			transparent 82%
+		);
+		mask-image: radial-gradient(
+			240px circle at var(--mx) var(--my),
+			black 0%,
+			rgba(0, 0, 0, 0.55) 46%,
+			transparent 82%
+		);
+		opacity: 0;
+		pointer-events: none;
+		z-index: 1;
+		transition: opacity var(--duration-med) var(--ease-mercury);
+	}
+
+	[data-style='etched'] .mercury-surface:hover::before {
+		opacity: calc(0.95 * var(--holo-intensity));
+	}
+
+	/* =========================================================================
+	 * 2. FERROFLUID SILVER (Molten Liquid Chrome on White)
+	 * High-contrast liquid-silver bands + SVG displacement ripple sheen
+	 * ========================================================================= */
+	[data-style='ferrofluid'] .mercury-surface {
+		background:
+			radial-gradient(
+				95% 75% at var(--mx) var(--my),
+				oklch(1 0 0 / 0.9) 0%,
+				oklch(0.84 0 0 / 0.35) 38%,
+				transparent 72%
+			),
+			linear-gradient(
+				var(--holo-angle),
+				oklch(1 0 0) 0%,
+				oklch(0.88 0 0) 30%,
+				color-mix(in oklab, var(--accent-bright) 18%, oklch(0.96 0 0)) 54%,
+				oklch(0.86 0 0) 76%,
+				oklch(1 0 0) 100%
+			);
+		box-shadow: none;
+	}
+
+	[data-style='ferrofluid'] .mercury-surface::before {
+		content: '';
+		position: absolute;
+		inset: -12%;
+		border-radius: inherit;
+		background: conic-gradient(
+			from var(--holo-angle) at var(--mx) var(--my),
+			oklch(0.2 0 0 / 0.1) 0deg,
+			transparent 48deg,
+			color-mix(in oklab, var(--accent) 28%, transparent) 115deg,
+			transparent 175deg,
+			oklch(0.25 0 0 / 0.08) 240deg,
+			transparent 310deg,
+			oklch(0.2 0 0 / 0.1) 360deg
+		);
+		filter: url(#nimeko-ferro-ripple) blur(10px);
+		mix-blend-mode: multiply;
+		opacity: calc(0.32 * var(--holo-intensity));
+		pointer-events: none;
+		z-index: 1;
+		transition: opacity var(--duration-med) var(--ease-mercury);
+	}
+
+	[data-style='ferrofluid'] .mercury-surface:hover::before {
+		opacity: calc(0.75 * var(--holo-intensity));
+	}
+
+	/* =========================================================================
+	 * 3. BRUSHED SILVER TITANIUM
+	 * Fine directional metallic grain + sharp anisotropic light streak +
+	 * soft single-accent caustic under-glow.
+	 * ========================================================================= */
+	[data-style='titanium'] .mercury-surface {
+		background:
+			repeating-linear-gradient(
+				90deg,
+				oklch(0 0 0 / 0.024) 0 1px,
+				transparent 1px 3px
+			),
+			linear-gradient(155deg, oklch(0.99 0 0) 0%, oklch(0.925 0 0) 56%, oklch(0.965 0 0) 100%);
+		box-shadow: none;
+	}
+
+	[data-style='titanium'] .mercury-surface::before {
+		content: '';
+		position: absolute;
+		inset: 0;
+		border-radius: inherit;
+		background: linear-gradient(
+			112deg,
+			transparent calc(var(--mx) - 24%),
+			oklch(1 0 0 / 0.55) calc(var(--mx) - 8%),
+			oklch(1 0 0 / 0.92) var(--mx),
+			color-mix(in oklab, var(--accent-bright) 24%, transparent) calc(var(--mx) + 8%),
+			transparent calc(var(--mx) + 24%)
+		);
+		opacity: calc(0.55 * var(--holo-intensity));
+		pointer-events: none;
+		z-index: 1;
+		transition: opacity var(--duration-med) var(--ease-mercury);
+	}
+
+	[data-style='titanium'] .mercury-surface:hover::before {
+		opacity: calc(1 * var(--holo-intensity));
+	}
+
+	/* =========================================================================
+	 * 4. DICHROIC ACRYLIC (Frosted White Optical Parallax Glass)
+	 * Opposing dual-layer silver & single-accent refraction shifts
+	 * ========================================================================= */
+	[data-style='dichroic'] .mercury-surface {
+		background: linear-gradient(
+			var(--holo-angle),
+			color-mix(in oklab, var(--accent-bright) 14%, oklch(1 0 0 / 0.72)) 0%,
+			oklch(0.985 0 0 / 0.68) 48%,
+			oklch(0.94 0 0 / 0.64) 100%
+		);
+		backdrop-filter: blur(28px) saturate(165%);
+		-webkit-backdrop-filter: blur(28px) saturate(165%);
+		box-shadow: none;
+	}
+
+	[data-style='dichroic'] .mercury-surface::before {
+		content: '';
+		position: absolute;
+		inset: 0;
+		border-radius: inherit;
+		background:
+			radial-gradient(
+				280px circle at calc(100% - var(--mx)) calc(100% - var(--my)),
+				color-mix(in oklab, var(--accent) 20%, transparent) 0%,
+				transparent 68%
+			),
+			radial-gradient(
+				240px circle at var(--mx) var(--my),
+				oklch(1 0 0 / 0.85) 0%,
+				transparent 64%
+			);
+		opacity: calc(0.55 * var(--holo-intensity));
+		pointer-events: none;
+		z-index: 1;
+		transition: opacity var(--duration-med) var(--ease-mercury);
+	}
+
+	[data-style='dichroic'] .mercury-surface:hover::before {
+		opacity: calc(1 * var(--holo-intensity));
+	}
+
+	/* =========================================================================
+	 * 5. OBSIDIAN DARK (Inverted Dark Counterpart)
+	 * Pure black & graphite mercury for side-by-side dark comparison
+	 * ========================================================================= */
+	[data-style='obsidian'] {
+		--bg-void: oklch(0.065 0 0);
+		--bg-obsidian: oklch(0.105 0 0);
+		--bg-mercury-1: oklch(0.145 0 0);
+		--bg-mercury-2: oklch(0.19 0 0);
+		--bg-mercury-3: oklch(0.25 0 0);
+
+		--fg-primary: oklch(0.98 0 0);
+		--fg-secondary: oklch(0.74 0 0);
+		--fg-muted: oklch(0.54 0 0);
+
+		--accent-bright: oklch(0.84 calc(var(--accent-chroma) * 0.72) calc(var(--accent-hue) - 10));
+		--accent: oklch(0.68 var(--accent-chroma) var(--accent-hue));
+		--accent-deep: oklch(0.48 calc(var(--accent-chroma) * 0.9) calc(var(--accent-hue) + 12));
+
+		--shadow-recessed:
+			inset 0 4px 16px oklch(0 0 0 / 0.72),
+			inset 0 1px 3px oklch(0 0 0 / 0.6);
+		--shadow-mercury:
+			0 24px 56px -24px oklch(0 0 0 / 0.92),
+			inset 0 28px 42px -34px oklch(1 0 0 / 0.14);
+		--shadow-floating:
+			0 38px 80px -22px oklch(0 0 0 / 0.96),
+			0 16px 36px -16px color-mix(in oklab, var(--accent) 32%, transparent);
+		--shadow-glow-holo:
+			0 16px 40px -16px color-mix(in oklab, var(--accent) 46%, transparent),
+			0 8px 24px -14px oklch(0 0 0 / 0.85);
+
+		background:
+			radial-gradient(55% 42% at 22% 0%, oklch(1 0 0 / 0.045), transparent 70%),
+			radial-gradient(
+				48% 38% at 82% 4%,
+				color-mix(in oklab, var(--accent) 11%, transparent),
+				transparent 70%
+			),
+			var(--bg-void);
+		color: var(--fg-primary);
+	}
+
+	[data-style='obsidian'] .mercury-surface {
+		background:
+			radial-gradient(
+				110% 85% at var(--mx) var(--my),
+				oklch(1 0 0 / 0.095) 0%,
+				transparent 56%
+			),
+			linear-gradient(165deg, oklch(0.2 0 0), oklch(0.105 0 0));
+	}
+
+	[data-style='obsidian'] .mercury-surface[data-material='prism'] {
+		background:
+			radial-gradient(
+				110% 85% at var(--mx) var(--my),
+				color-mix(in oklab, var(--accent-bright) 18%, transparent),
+				oklch(1 0 0 / 0.06) 44%,
+				transparent 74%
+			),
+			linear-gradient(
+				var(--holo-angle),
+				oklch(0.2 0 0),
+				color-mix(in oklab, oklch(0.11 0 0) 84%, var(--accent) 16%),
+				oklch(0.14 0 0)
+			);
+	}
+
+	[data-style='obsidian'] .mercury-surface[data-material='glass'] {
+		background: oklch(0.125 0 0 / 0.72);
+	}
+
+	[data-style='obsidian'] .mercury-surface::after {
+		background: radial-gradient(
+			340px circle at var(--mx) var(--my),
+			oklch(1 0 0 / 0.16) 0%,
+			color-mix(in oklab, var(--accent-bright) 13%, transparent) 30%,
+			transparent 76%
+		);
+		mix-blend-mode: screen;
+		opacity: calc(0.26 * var(--holo-intensity));
+	}
+
+	[data-style='obsidian'] .mercury-surface:hover::after {
+		opacity: calc(0.85 * var(--holo-intensity));
+	}
+
+	[data-style='obsidian'] .holo-text {
+		background: linear-gradient(
+			105deg,
+			oklch(0.99 0 0) 0%,
+			oklch(0.84 0 0) 32%,
+			var(--accent-bright) 58%,
+			var(--accent) 78%,
+			oklch(0.98 0 0) 100%
+		);
+		-webkit-background-clip: text;
+		background-clip: text;
+		color: transparent;
+	}
+
+	/* Obsidian Dark-Mode Component Overrides */
+	[data-style='obsidian'] [data-slot='holo-button'][data-variant='mercury'] {
+		color: var(--fg-primary);
+		background: linear-gradient(180deg, oklch(0.22 0 0) 0%, oklch(0.145 0 0) 100%);
+		box-shadow: 0 10px 24px -14px oklch(0 0 0 / 0.9);
+	}
+
+	[data-style='obsidian'] [data-slot='holo-button'][data-variant='chrome'] {
+		color: oklch(0.08 0 0);
+		background: linear-gradient(180deg, oklch(0.99 0 0) 0%, oklch(0.85 0 0) 100%);
+		box-shadow: 0 10px 24px -12px oklch(1 0 0 / 0.26);
+	}
+
+	[data-style='obsidian'] [data-slot='holo-button'][data-variant='ghost']:hover:not(:disabled) {
+		background: oklch(1 0 0 / 0.07);
+	}
+
+	[data-style='obsidian'] [data-slot='holo-badge'][data-variant='mercury'] {
+		background: oklch(0.18 0 0 / 0.9);
+	}
+
+	[data-style='obsidian'] [data-slot='holo-badge'][data-variant='prism'] {
+		background: linear-gradient(
+			120deg,
+			color-mix(in oklab, var(--accent) 26%, oklch(0.16 0 0)),
+			oklch(0.18 0 0)
+		);
+	}
+
+	[data-style='obsidian'] [data-slot='holo-badge'][data-variant='chrome'] {
+		color: oklch(0.08 0 0);
+		background: linear-gradient(135deg, oklch(0.99 0 0), oklch(0.82 0 0));
+	}
+
+	[data-style='obsidian'] [data-slot='holo-badge'][data-variant='live'] {
+		color: var(--accent-bright);
+		background: color-mix(in oklab, var(--accent) 18%, oklch(0.14 0 0));
+	}
+
+	[data-style='obsidian'] [data-slot='holo-tabs'] {
+		background: oklch(0.085 0 0 / 0.92);
+		box-shadow: inset 0 2px 10px oklch(0 0 0 / 0.8);
+	}
+
+	[data-style='obsidian'] [data-slot='holo-tabs'] .ui-holo-tab-indicator {
+		background: linear-gradient(
+			180deg,
+			color-mix(in oklab, var(--accent) 18%, oklch(0.24 0 0)),
+			oklch(0.16 0 0)
+		);
+		box-shadow: 0 8px 20px -10px color-mix(in oklab, var(--accent) 60%, transparent);
+	}
+
+	[data-style='obsidian'] [data-slot='holo-input'] .ui-holo-input-shell {
+		background: oklch(0.115 0 0);
+		box-shadow:
+			0 12px 26px -14px oklch(0 0 0 / 0.85),
+			0 2px 6px -2px oklch(0 0 0 / 0.65);
+	}
+
+	[data-style='obsidian'] [data-slot='holo-input'] .ui-holo-input-shell:focus-within {
+		background: color-mix(in oklab, var(--accent) 14%, oklch(0.14 0 0));
+		box-shadow:
+			0 16px 34px -14px color-mix(in oklab, var(--accent) 55%, oklch(0 0 0 / 0.85)),
+			0 4px 10px -4px oklch(0 0 0 / 0.65);
+	}
+
+	[data-style='obsidian'] [data-slot='holo-switch'] .ui-holo-switch-track {
+		background: oklch(0.085 0 0);
+		box-shadow: inset 0 2px 6px oklch(0 0 0 / 0.85);
+	}
+}

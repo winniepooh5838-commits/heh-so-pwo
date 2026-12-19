@@ -1,0 +1,45 @@
+@layer global {
+	html {
+		background-color: var(--bg-void);
+		color: var(--fg-primary);
+		font-family: var(--font-sans);
+		font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+	}
+
+	body {
+		background:
+			radial-gradient(
+				55% 42% at 20% 0%,
+				oklch(1 0 0 / 0.95),
+				transparent 70%
+			),
+			radial-gradient(
+				48% 38% at 84% 4%,
+				color-mix(in oklab, var(--accent) 11%, transparent),
+				transparent 70%
+			),
+			var(--bg-void);
+		overflow-x: clip;
+	}
+
+	::selection {
+		background: color-mix(in oklab, var(--accent) 28%, white);
+		color: var(--fg-primary);
+	}
+
+	:focus-visible {
+		outline: none;
+		box-shadow: 0 0 22px -4px color-mix(in oklab, var(--accent) 55%, transparent);
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		*,
+		*::before,
+		*::after {
+			animation-duration: 0.01ms !important;
+			animation-iteration-count: 1 !important;
+			transition-duration: 0.01ms !important;
+			scroll-behavior: auto !important;
+		}
+	}
+}

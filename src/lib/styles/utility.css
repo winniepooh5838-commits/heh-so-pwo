@@ -1,0 +1,63 @@
+@layer utility {
+	.type-xs {
+		font-size: 0.75rem;
+		line-height: 1.4;
+		letter-spacing: 0.01em;
+	}
+
+	.type-sm {
+		font-size: 0.875rem;
+		line-height: 1.5;
+	}
+
+	.type-md {
+		font-size: 1rem;
+		line-height: 1.55;
+	}
+
+	.type-lg {
+		font-size: 1.25rem;
+		line-height: 1.35;
+		letter-spacing: -0.015em;
+	}
+
+	.type-xl {
+		font-size: clamp(1.75rem, 3.2vw, 2.5rem);
+		line-height: 1.12;
+		letter-spacing: -0.03em;
+	}
+
+	.type-display {
+		font-size: clamp(2.5rem, 6vw, 4.25rem);
+		line-height: 1.02;
+		letter-spacing: -0.04em;
+	}
+
+	.fw-medium {
+		font-weight: 500;
+	}
+
+	.fw-semibold {
+		font-weight: 600;
+	}
+
+	.fw-bold {
+		font-weight: 700;
+	}
+
+	.muted {
+		color: var(--fg-secondary);
+	}
+
+	.subtle {
+		color: var(--fg-muted);
+	}
+
+	.mono {
+		font-family: var(--font-mono);
+	}
+
+	.full-width {
+		width: 100%;
+	}
+}

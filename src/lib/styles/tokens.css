@@ -1,0 +1,121 @@
+@property --holo-angle {
+	syntax: '<angle>';
+	inherits: true;
+	initial-value: 128deg;
+}
+
+@property --iridescent-shift {
+	syntax: '<percentage>';
+	inherits: true;
+	initial-value: 0%;
+}
+
+@property --mercury-sheen {
+	syntax: '<number>';
+	inherits: true;
+	initial-value: 0.78;
+}
+
+@layer tokens {
+	:root {
+		/* Surfaces — White-First Sculpted Alabaster & Liquid Silver (Zero Borders) */
+		--bg-void: oklch(0.962 0 0);
+		--bg-obsidian: oklch(0.922 0 0);
+		--bg-mercury-1: oklch(0.98 0 0);
+		--bg-mercury-2: oklch(0.996 0 0);
+		--bg-mercury-3: oklch(0.89 0 0);
+
+		/* Foreground — Deep Ink Black & Neutral Charcoal */
+		--fg-primary: oklch(0.11 0 0);
+		--fg-secondary: oklch(0.36 0 0);
+		--fg-muted: oklch(0.5 0 0);
+
+		/* Single Accent Hue (Default: Purple = 292) */
+		--accent-hue: 292;
+		--accent-chroma: 0.21;
+
+		/* Liquid Mercury White / Silver / Ink */
+		--holo-white: oklch(1 0 0);
+		--holo-silver: oklch(0.84 0.008 var(--accent-hue));
+		--holo-chrome: oklch(0.24 0.01 var(--accent-hue));
+
+		/* Single-Accent Holographic Spectrum (tuned for crisp contrast on White) */
+		--accent-bright: oklch(0.76 calc(var(--accent-chroma) * 0.76) calc(var(--accent-hue) - 10));
+		--accent: oklch(0.58 var(--accent-chroma) var(--accent-hue));
+		--accent-deep: oklch(0.44 calc(var(--accent-chroma) * 0.92) calc(var(--accent-hue) + 12));
+
+		/* Global Intensity Controls */
+		--holo-intensity: 0.85;
+		--mercury-gloss: 0.9;
+
+		/* Composite Gradients — White Mercury + Single Accent */
+		--holo-prism-gradient: linear-gradient(
+			var(--holo-angle),
+			oklch(1 0 0) 0%,
+			var(--holo-silver) 24%,
+			var(--accent-bright) 48%,
+			var(--accent) 68%,
+			oklch(0.98 0 0) 100%
+		);
+
+		--mercury-chrome-gradient: linear-gradient(
+			135deg,
+			oklch(1 0 0) 0%,
+			oklch(0.9 0 0) 32%,
+			oklch(0.76 0.015 var(--accent-hue)) 58%,
+			oklch(0.96 0 0) 84%,
+			oklch(1 0 0) 100%
+		);
+
+		/* Typography */
+		--font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+		--font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+		/* Spacing Scale */
+		--space-1: 0.25rem;
+		--space-2: 0.5rem;
+		--space-3: 0.75rem;
+		--space-4: 1rem;
+		--space-5: 1.25rem;
+		--space-6: 1.5rem;
+		--space-8: 2rem;
+		--space-10: 2.5rem;
+		--space-12: 3rem;
+		--space-16: 4rem;
+
+		/* Radii — Sharp, Architectural, Low-Roundness */
+		--radius-xs: 0.25rem;
+		--radius-control: 0.375rem;
+		--radius-sm: 0.425rem;
+		--radius-md: 0.55rem;
+		--radius-lg: 0.75rem;
+		--radius-xl: 1rem;
+		--radius-pill: 9999px;
+
+		/* Elevation — 3 Sculpted Borderless Depth Tiers (Zero Hairlines/Outlines) */
+		--shadow-recessed:
+			inset 0 4px 14px oklch(0.15 0.015 var(--accent-hue) / 0.085),
+			inset 0 1px 3px oklch(0 0 0 / 0.05);
+		--shadow-mercury:
+			0 24px 48px -24px oklch(0.18 0.025 var(--accent-hue) / 0.16),
+			0 6px 18px -10px oklch(0 0 0 / 0.08),
+			inset 0 24px 36px -30px oklch(1 0 0 / 0.96);
+		--shadow-floating:
+			0 34px 72px -24px oklch(0.2 0.04 var(--accent-hue) / 0.24),
+			0 12px 28px -14px oklch(0 0 0 / 0.14),
+			inset 0 28px 40px -32px oklch(1 0 0 / 0.98);
+		--shadow-glow-holo:
+			0 16px 36px -14px color-mix(in oklab, var(--accent) 42%, transparent),
+			0 6px 16px -8px oklch(0 0 0 / 0.1);
+
+		/* Motion */
+		--ease-mercury: cubic-bezier(0.22, 1, 0.36, 1);
+		--ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+		--duration-fast: 150ms;
+		--duration-med: 280ms;
+		--duration-slow: 560ms;
+
+		/* Container */
+		--container-max: 74rem;
+	}
+}
