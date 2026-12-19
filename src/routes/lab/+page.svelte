@@ -265,7 +265,7 @@
 		<div class="shell hero-inner stack" style:--stack-gap="var(--space-6)">
 			<nav class="row topbar">
 				<div class="cluster" style:--cluster-gap="var(--space-3)">
-					<span class="brand-mark" aria-hidden="true"></span>
+					<img src="/nimeko.png" alt="Nimeko" class="brand-icon" />
 					<span class="fw-bold type-md">Nimeko</span>
 					<HoloBadge variant="prism">Iridcury v0.4</HoloBadge>
 				</div>
@@ -625,17 +625,11 @@
 		padding-bottom: var(--space-4);
 	}
 
-	.brand-mark {
-		width: 1.45rem;
-		height: 1.45rem;
-		border-radius: var(--radius-xs);
-		background: linear-gradient(
-			135deg,
-			oklch(0.14 0 0) 0%,
-			var(--accent) 58%,
-			var(--accent-bright) 100%
-		);
-		box-shadow: 0 6px 16px -4px color-mix(in oklab, var(--accent) 45%, transparent);
+	.brand-icon {
+		width: 2rem;
+		height: 2rem;
+		object-fit: contain;
+		flex-shrink: 0;
 	}
 
 	.hero-copy {

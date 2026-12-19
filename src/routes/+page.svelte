@@ -215,7 +215,7 @@
 	<header class="shell topbar">
 		<div class="topbar-left">
 			<a href="/" class="brand" aria-label="Nimeko home">
-				<span class="brand-mark" aria-hidden="true"></span>
+				<img src="/nimeko.png" alt="Nimeko" class="brand-icon" />
 				<span class="fw-bold type-md">Nimeko</span>
 			</a>
 
@@ -468,17 +468,11 @@
 		color: var(--fg-primary);
 	}
 
-	.brand-mark {
-		width: 1.45rem;
-		height: 1.45rem;
-		border-radius: var(--radius-xs);
-		background: linear-gradient(
-			135deg,
-			oklch(0.14 0 0) 0%,
-			var(--accent) 58%,
-			var(--accent-bright) 100%
-		);
-		box-shadow: 0 6px 16px -4px color-mix(in oklab, var(--accent) 45%, transparent);
+	.brand-icon {
+		width: 2rem;
+		height: 2rem;
+		object-fit: contain;
+		flex-shrink: 0;
 	}
 
 	.search-wrap {

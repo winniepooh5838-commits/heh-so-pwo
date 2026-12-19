@@ -87,7 +87,7 @@
 
 	<header class="shell topbar">
 		<a href="/" class="brand" aria-label="Nimeko home">
-			<span class="brand-mark" aria-hidden="true"></span>
+			<img src="/nimeko.png" alt="Nimeko" class="brand-icon" />
 			<span class="fw-bold type-md">Nimeko</span>
 		</a>
 
@@ -312,16 +312,11 @@
 		color: var(--fg-primary);
 	}
 
-	.brand-mark {
-		width: 1.45rem;
-		height: 1.45rem;
-		border-radius: var(--radius-xs);
-		background: linear-gradient(
-			135deg,
-			oklch(0.14 0 0) 0%,
-			var(--accent) 58%,
-			var(--accent-bright) 100%
-		);
+	.brand-icon {
+		width: 2rem;
+		height: 2rem;
+		object-fit: contain;
+		flex-shrink: 0;
 	}
 
 	.nav-link {
