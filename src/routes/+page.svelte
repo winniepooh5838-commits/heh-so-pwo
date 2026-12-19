@@ -48,9 +48,11 @@
 	];
 
 	const sidebarItems = [
-		{ id: 'discover', label: 'Discover' },
-		{ id: 'browse', label: 'Browse' },
-		{ id: 'mylist', label: 'My List' }
+		{ id: 'discover', label: 'Discover', icon: 'discover' as const },
+		{ id: 'browse', label: 'Browse', icon: 'browse' as const },
+		{ id: 'mylist', label: 'My List', icon: 'mylist' as const },
+		{ id: 'lab', label: 'UI Lab', icon: 'lab' as const, href: '/lab' },
+		{ id: 'settings', label: 'Settings', icon: 'settings' as const }
 	];
 
 	let activeTab = $state('discover');
@@ -202,12 +204,17 @@
 	<Sidebar
 		items={sidebarItems}
 		activeId={activeTab}
-		watchlistCount={watchlist.length}
-		onSelect={(id) => (activeTab = id)}
+		onSelect={(id) => {
+			if (id === 'settings') {
+				commandOpen = true;
+				return;
+			}
+			activeTab = id;
+		}}
 		onOpenCommand={() => (commandOpen = true)}
 	/>
 
-	<div class="workspace">
+	<div class="shell workspace">
 		<header class="topbar">
 			<div class="search-wrap">
 				<HoloInput
@@ -399,6 +406,7 @@
 	.app-shell {
 		position: relative;
 		display: flex;
+		flex-direction: column;
 		min-height: 100dvh;
 		background: #0a0a0a;
 		color: #f0f0f0;
@@ -407,7 +415,7 @@
 	.workspace {
 		flex: 1;
 		min-width: 0;
-		padding: 0 clamp(1.25rem, 3vw, 2.5rem) 6.5rem;
+		padding-bottom: 6.5rem;
 	}
 
 	.topbar {
@@ -418,17 +426,11 @@
 		align-items: center;
 		justify-content: space-between;
 		gap: var(--space-4);
-		padding-block: var(--space-5);
+		padding-block: var(--space-4);
 	}
 
 	.search-wrap {
 		width: min(100%, 22rem);
-	}
-
-	@media (max-width: 56rem) {
-		.app-shell {
-			flex-direction: column;
-		}
 	}
 
 	.main-content {
