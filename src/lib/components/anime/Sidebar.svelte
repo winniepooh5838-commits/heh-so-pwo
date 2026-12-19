@@ -380,11 +380,11 @@
 		left: 0;
 		bottom: 0;
 		z-index: 50;
-		width: min(88vw, 16.5rem);
+		width: min(88vw, 15.75rem);
 		display: flex;
 		flex-direction: column;
 		justify-content: space-between;
-		padding: 1.05rem 0.9rem 1rem;
+		padding: 0.95rem 0.55rem 0.9rem;
 		background: #111111;
 		border-right: 1px solid rgba(255, 255, 255, 0.03);
 		color: #ebebeb;
@@ -405,7 +405,7 @@
 	.sidebar-top {
 		display: flex;
 		flex-direction: column;
-		gap: 0.85rem;
+		gap: 1.1rem;
 		width: 100%;
 	}
 
@@ -454,24 +454,24 @@
 	.nav-list {
 		display: flex;
 		flex-direction: column;
-		gap: 0.18rem;
+		gap: 0.35rem;
 		width: 100%;
 	}
 
 	.nav-item {
 		display: flex;
 		align-items: center;
-		gap: 0.82rem;
+		gap: 0.7rem;
 		width: 100%;
-		height: 2.45rem;
-		padding-inline: 0.72rem;
-		border-radius: 0.375rem;
+		height: 2.2rem;
+		padding-inline: 0.65rem;
+		border-radius: 0.25rem;
 		border: 0;
 		outline: none;
 		background: transparent;
 		text-decoration: none;
 		text-align: left;
-		font-size: 0.9rem;
+		font-size: 0.88rem;
 		font-weight: 500;
 		color: #8c8c8c;
 		cursor: pointer;
@@ -550,7 +550,7 @@
 		gap: 0.4rem;
 		height: 2.1rem;
 		padding-inline: 0.78rem;
-		border-radius: 0.48rem;
+		border-radius: 0.25rem;
 		border: 0;
 		background: #181818;
 		color: #f0f0f0;
