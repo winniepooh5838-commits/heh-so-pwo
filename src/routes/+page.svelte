@@ -44,10 +44,13 @@
 	];
 
 	const sidebarItems = [
-		{ id: 'discover', label: 'Home', icon: 'discover' as const },
-		{ id: 'browse', label: 'Trending', icon: 'browse' as const },
+		{ id: 'search', label: 'Search', icon: 'search' as const },
+		{ id: 'discover', label: 'Home', icon: 'home' as const },
+		{ id: 'browse', label: 'Browse', icon: 'browse' as const },
+		{ id: 'trending', label: 'Trending', icon: 'trending' as const },
 		{ id: 'mylist', label: 'My List', icon: 'mylist' as const },
-		{ id: 'lab', label: 'Iridcury Lab', icon: 'lab' as const, href: '/lab' }
+		{ id: 'lab', label: 'Iridcury Lab', icon: 'lab' as const, href: '/lab', external: true },
+		{ id: 'settings', label: 'Settings', icon: 'settings' as const }
 	];
 
 	let activeTab = $state('discover');
@@ -198,9 +201,13 @@
 		items={sidebarItems}
 		activeId={activeTab}
 		watchlistCount={watchlist.length}
-		searchValue={searchQuery}
-		onSearchInput={handleSearchValue}
-		onSelect={(id) => (activeTab = id)}
+		onSelect={(id) => {
+			if (id === 'trending') {
+				activeTab = 'discover';
+				return;
+			}
+			activeTab = id;
+		}}
 		onOpenCommand={() => (commandOpen = true)}
 	/>
 
@@ -362,7 +369,6 @@
 	.app-shell {
 		position: relative;
 		display: flex;
-		flex-direction: column;
 		min-height: 100dvh;
 		background: #0a0a0a;
 		color: #f0f0f0;
@@ -370,11 +376,14 @@
 
 	.workspace {
 		flex: 1;
-		width: min(100% - 2rem, var(--container-max));
-		margin-inline: auto;
 		min-width: 0;
-		padding-top: var(--space-3);
-		padding-bottom: var(--space-12);
+		padding: 1.25rem clamp(1rem, 2.5vw, 2rem) 4rem;
+	}
+
+	@media (max-width: 52rem) {
+		.app-shell {
+			flex-direction: column;
+		}
 	}
 
 	.genre-strip {
