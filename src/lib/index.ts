@@ -17,3 +17,4 @@ export { default as HoloDock } from './components/ui/HoloDock.svelte';
 export { default as AnimeCard } from './components/anime/AnimeCard.svelte';
 export { default as AnimeShelf } from './components/anime/AnimeShelf.svelte';
 export { default as AnimeHero } from './components/anime/AnimeHero.svelte';
+export { default as VideoPlayer } from './components/anime/VideoPlayer.svelte';

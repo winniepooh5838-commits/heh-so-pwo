@@ -1,19 +1,42 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { AnimeShelf, CursorAura, HoloBadge, HoloButton, HoloToast } from '#lib';
+	import {
+		AnimeShelf,
+		CursorAura,
+		HoloBadge,
+		HoloButton,
+		HoloInput,
+		HoloTabs,
+		HoloToast,
+		VideoPlayer
+	} from '#lib';
 	import {
 		formatTimeUntilAiring,
 		getDisplayTitle,
 		stripHtml,
 		type AnimeMedia
 	} from '#lib/api/anilist.js';
-	import { loadWatchlist, recordEpisode, saveWatchlist } from '#lib/stores/watchlist.js';
+	import {
+		loadCustomSource,
+		loadProgress,
+		loadWatchlist,
+		recordEpisode,
+		saveCustomSource,
+		saveProgress,
+		saveWatchlist
+	} from '#lib/stores/watchlist.js';
 	import type { ToastItem } from '#lib/components/ui/HoloToast.svelte';
 	import type { PageProps } from './$types';
+
+	const DEMO_HLS_STREAM = 'https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8';
 
 	let { data }: PageProps = $props();
 
 	let selectedEpisode = $state(1);
+	let playerMode = $state('native');
+	let customSourceUrl = $state('');
+	let sourceInput = $state('');
+	let savedStartTime = $state(0);
 	let watchlist = $state<AnimeMedia[]>([]);
 	let toasts = $state<ToastItem[]>([]);
 	let toastCounter = 0;
@@ -39,16 +62,34 @@
 		(media.externalLinks ?? []).filter((link) => link.type === 'STREAMING')
 	);
 	const streamingEpisodes = $derived(media.streamingEpisodes ?? []);
+	const activeStreamSrc = $derived(customSourceUrl.trim() || DEMO_HLS_STREAM);
+	const playerModeTabs = $derived(
+		hasYoutubeTrailer
+			? [
+					{ id: 'native', label: 'Native Player' },
+					{ id: 'trailer', label: 'Trailer' }
+				]
+			: [{ id: 'native', label: 'Native Player' }]
+	);
+
+	function syncEpisodeState(animeId: number, ep: number) {
+		const savedUrl = loadCustomSource(animeId, ep);
+		customSourceUrl = savedUrl;
+		sourceInput = savedUrl;
+		savedStartTime = loadProgress(animeId, ep);
+	}
 
 	onMount(() => {
 		watchlist = loadWatchlist();
 		recordEpisode(media, selectedEpisode);
+		syncEpisodeState(media.id, selectedEpisode);
 	});
 
 	$effect(() => {
-		// Reset selected episode when navigating between anime pages
 		void media.id;
 		selectedEpisode = 1;
+		playerMode = 'native';
+		syncEpisodeState(media.id, 1);
 	});
 
 	function pushToast(toastTitle: string, detail?: string) {
@@ -61,8 +102,36 @@
 
 	function selectEpisode(ep: number) {
 		selectedEpisode = ep;
+		playerMode = 'native';
+		syncEpisodeState(media.id, ep);
 		recordEpisode(media, ep);
-		pushToast(`Episode ${ep} selected`, hasYoutubeTrailer ? 'Showing official trailer preview' : 'Preview unavailable');
+		pushToast(`Episode ${ep}`, customSourceUrl ? 'Loaded custom stream' : 'Ready to play');
+	}
+
+	function applyCustomSource(e: SubmitEvent) {
+		e.preventDefault();
+		const trimmed = sourceInput.trim();
+		saveCustomSource(media.id, selectedEpisode, trimmed);
+		customSourceUrl = trimmed;
+		savedStartTime = 0;
+		playerMode = 'native';
+		pushToast(
+			trimmed ? 'Stream Loaded' : 'Reset to Demo Stream',
+			`Episode ${selectedEpisode}`
+		);
+	}
+
+	function handleProgress(time: number, dur: number) {
+		if (dur > 0) {
+			saveProgress(media.id, selectedEpisode, time);
+		}
+	}
+
+	function handleEpisodeEnded() {
+		if (selectedEpisode < episodeCount) {
+			selectEpisode(selectedEpisode + 1);
+			pushToast('Up Next', `Auto-selected Episode ${selectedEpisode}`);
+		}
 	}
 
 	function toggleWatchlist() {
@@ -107,55 +176,88 @@
 
 	<main class="shell main-content stack" style:--stack-gap="var(--space-10)">
 		<!-- Player Stage -->
-		<section class="player-layout">
-			<div class="player-stage">
-				{#if embedUrl}
-					<iframe
-						src={embedUrl}
-						title={`${title} official trailer`}
-						allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-						allowfullscreen
-						class="player-iframe"
-					></iframe>
-				{:else}
-					<div class="player-fallback">
-						{#if media.bannerImage || media.coverImage.extraLarge}
-							<img
-								src={media.bannerImage || media.coverImage.extraLarge}
-								alt={title}
-								class="player-fallback-img"
-							/>
-						{/if}
-						<div class="player-fallback-overlay stack" style:--stack-gap="var(--space-2)">
-							<HoloBadge variant="mercury">Episode {selectedEpisode}</HoloBadge>
-							<p class="type-md fw-semibold">Official trailer preview not available</p>
-							<p class="type-xs muted">
-								Nimeko uses official AniList metadata &amp; licensed trailer embeds.
-							</p>
-						</div>
-					</div>
-				{/if}
+		<section class="stack" style:--stack-gap="var(--space-4)">
+			<div class="row" style="flex-wrap: wrap;">
+				<HoloTabs items={playerModeTabs} bind:value={playerMode} />
+				<HoloBadge variant={customSourceUrl ? 'prism' : 'mercury'}>
+					{playerMode === 'trailer'
+						? 'Official Trailer'
+						: customSourceUrl
+							? `EP ${selectedEpisode} · Custom Stream`
+							: `EP ${selectedEpisode} · Demo HLS Stream`}
+				</HoloBadge>
 			</div>
 
-			<aside class="episode-panel stack" style:--stack-gap="var(--space-3)">
-				<div class="row">
-					<span class="type-xs mono subtle">EPISODES</span>
-					<span class="type-xs mono subtle">{episodeCount} TOTAL</span>
+			<div class="player-layout">
+				<div class="stack" style:--stack-gap="var(--space-3)">
+					<div class="player-stage">
+						{#if playerMode === 'trailer' && embedUrl}
+							<iframe
+								src={embedUrl}
+								title={`${title} official trailer`}
+								allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+								allowfullscreen
+								class="player-iframe"
+							></iframe>
+						{:else}
+							<VideoPlayer
+								src={activeStreamSrc}
+								poster={media.bannerImage || media.coverImage.extraLarge}
+								title={`${title} — Episode ${selectedEpisode}`}
+								badge={customSourceUrl ? 'HLS / MP4' : 'DEMO HLS'}
+								startTime={savedStartTime}
+								onprogress={handleProgress}
+								onended={handleEpisodeEnded}
+							/>
+						{/if}
+					</div>
+
+					<form class="source-bar" onsubmit={applyCustomSource}>
+						<div class="source-input">
+							<HoloInput
+								placeholder="Paste licensed .m3u8 or .mp4 stream URL for this episode..."
+								bind:value={sourceInput}
+								aria-label="Custom stream URL"
+							/>
+						</div>
+						<HoloButton type="submit" variant="chrome" size="md">Load Stream</HoloButton>
+						{#if customSourceUrl}
+							<HoloButton
+								variant="ghost"
+								size="md"
+								onclick={() => {
+									sourceInput = '';
+									saveCustomSource(media.id, selectedEpisode, '');
+									customSourceUrl = '';
+									pushToast('Cleared Custom Stream', `Episode ${selectedEpisode}`);
+								}}
+							>
+								Reset
+							</HoloButton>
+						{/if}
+					</form>
 				</div>
 
-				<div class="episode-grid">
-					{#each episodes as ep (ep)}
-						<button
-							type="button"
-							class="ep-btn mono"
-							data-active={selectedEpisode === ep ? '' : undefined}
-							onclick={() => selectEpisode(ep)}
-						>
-							{String(ep).padStart(2, '0')}
-						</button>
-					{/each}
-				</div>
-			</aside>
+				<aside class="episode-panel stack" style:--stack-gap="var(--space-3)">
+					<div class="row">
+						<span class="type-xs mono subtle">EPISODES</span>
+						<span class="type-xs mono subtle">{episodeCount} TOTAL</span>
+					</div>
+
+					<div class="episode-grid">
+						{#each episodes as ep (ep)}
+							<button
+								type="button"
+								class="ep-btn mono"
+								data-active={selectedEpisode === ep ? '' : undefined}
+								onclick={() => selectEpisode(ep)}
+							>
+								{String(ep).padStart(2, '0')}
+							</button>
+						{/each}
+					</div>
+				</aside>
+			</div>
 		</section>
 
 		<!-- Metadata & Synopsis -->
@@ -355,30 +457,15 @@
 		border: 0;
 	}
 
-	.player-fallback {
-		position: relative;
-		width: 100%;
-		height: 100%;
-		display: grid;
-		place-items: center;
-		text-align: center;
-	}
-
-	.player-fallback-img {
-		position: absolute;
-		inset: 0;
-		width: 100%;
-		height: 100%;
-		object-fit: cover;
-		opacity: 0.25;
-	}
-
-	.player-fallback-overlay {
-		position: relative;
-		z-index: 2;
+	.source-bar {
+		display: flex;
+		flex-wrap: wrap;
 		align-items: center;
-		padding: var(--space-6);
-		color: oklch(0.98 0 0);
+		gap: var(--space-2);
+	}
+
+	.source-input {
+		flex: 1 1 18rem;
 	}
 
 	.episode-panel {

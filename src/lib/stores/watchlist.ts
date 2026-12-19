@@ -57,3 +57,56 @@ export function recordEpisode(media: AnimeMedia, episode: number): HistoryEntry[
 	saveHistory(next);
 	return next;
 }
+
+const PROGRESS_KEY = 'nimeko:progress:v1';
+const SOURCES_KEY = 'nimeko:sources:v1';
+
+export function loadProgress(animeId: number, episode: number): number {
+	if (!isBrowser()) return 0;
+	try {
+		const raw = localStorage.getItem(PROGRESS_KEY);
+		const map = raw ? (JSON.parse(raw) as Record<string, number>) : {};
+		return map[`${animeId}:${episode}`] ?? 0;
+	} catch {
+		return 0;
+	}
+}
+
+export function saveProgress(animeId: number, episode: number, time: number): void {
+	if (!isBrowser()) return;
+	try {
+		const raw = localStorage.getItem(PROGRESS_KEY);
+		const map = raw ? (JSON.parse(raw) as Record<string, number>) : {};
+		map[`${animeId}:${episode}`] = time;
+		localStorage.setItem(PROGRESS_KEY, JSON.stringify(map));
+	} catch {
+		// ignore quota errors
+	}
+}
+
+export function loadCustomSource(animeId: number, episode: number): string {
+	if (!isBrowser()) return '';
+	try {
+		const raw = localStorage.getItem(SOURCES_KEY);
+		const map = raw ? (JSON.parse(raw) as Record<string, string>) : {};
+		return map[`${animeId}:${episode}`] ?? '';
+	} catch {
+		return '';
+	}
+}
+
+export function saveCustomSource(animeId: number, episode: number, url: string): void {
+	if (!isBrowser()) return;
+	try {
+		const raw = localStorage.getItem(SOURCES_KEY);
+		const map = raw ? (JSON.parse(raw) as Record<string, string>) : {};
+		if (url.trim()) {
+			map[`${animeId}:${episode}`] = url.trim();
+		} else {
+			delete map[`${animeId}:${episode}`];
+		}
+		localStorage.setItem(SOURCES_KEY, JSON.stringify(map));
+	} catch {
+		// ignore quota errors
+	}
+}
