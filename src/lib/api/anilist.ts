@@ -20,6 +20,21 @@ export interface AnimeStudio {
 	name: string;
 }
 
+export interface AnimeExternalLink {
+	id: number;
+	site: string;
+	url: string;
+	type?: string | null;
+	color?: string | null;
+}
+
+export interface AnimeStreamingEpisode {
+	title: string;
+	thumbnail?: string | null;
+	url: string;
+	site?: string | null;
+}
+
 export interface AnimeMedia {
 	id: number;
 	title: AnimeTitle;
@@ -38,6 +53,18 @@ export interface AnimeMedia {
 	trailer?: AnimeTrailer | null;
 	studios?: { nodes: AnimeStudio[] };
 	nextAiringEpisode?: { episode: number; timeUntilAiring: number } | null;
+	externalLinks?: AnimeExternalLink[];
+	streamingEpisodes?: AnimeStreamingEpisode[];
+}
+
+export function formatTimeUntilAiring(seconds: number): string {
+	if (seconds <= 0) return 'Airing now';
+	const days = Math.floor(seconds / 86400);
+	const hours = Math.floor((seconds % 86400) / 3600);
+	const mins = Math.floor((seconds % 3600) / 60);
+	if (days > 0) return `${days}d ${hours}h`;
+	if (hours > 0) return `${hours}h ${mins}m`;
+	return `${mins}m`;
 }
 
 export function getDisplayTitle(media: Pick<AnimeMedia, 'title'>): string {
@@ -188,6 +215,8 @@ export async function fetchAnimeById(
 		query AnimeDetail($id: Int!) {
 			Media(id: $id, type: ANIME) {
 				${MEDIA_FIELDS}
+				externalLinks { id site url type color }
+				streamingEpisodes { title thumbnail url site }
 				recommendations(page: 1, perPage: 6, sort: RATING_DESC) {
 					nodes {
 						mediaRecommendation {

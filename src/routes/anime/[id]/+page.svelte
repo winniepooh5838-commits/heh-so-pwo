@@ -1,7 +1,12 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { AnimeShelf, CursorAura, HoloBadge, HoloButton, HoloToast } from '#lib';
-	import { getDisplayTitle, stripHtml, type AnimeMedia } from '#lib/api/anilist.js';
+	import {
+		formatTimeUntilAiring,
+		getDisplayTitle,
+		stripHtml,
+		type AnimeMedia
+	} from '#lib/api/anilist.js';
 	import { loadWatchlist, recordEpisode, saveWatchlist } from '#lib/stores/watchlist.js';
 	import type { ToastItem } from '#lib/components/ui/HoloToast.svelte';
 	import type { PageProps } from './$types';
@@ -30,6 +35,10 @@
 			? `https://www.youtube-nocookie.com/embed/${media.trailer!.id}?rel=0&modestbranding=1`
 			: null
 	);
+	const streamingLinks = $derived(
+		(media.externalLinks ?? []).filter((link) => link.type === 'STREAMING')
+	);
+	const streamingEpisodes = $derived(media.streamingEpisodes ?? []);
 
 	onMount(() => {
 		watchlist = loadWatchlist();
@@ -169,6 +178,11 @@
 					{#if studio}
 						<HoloBadge variant="prism">{studio}</HoloBadge>
 					{/if}
+					{#if media.nextAiringEpisode}
+						<HoloBadge variant="live">
+							Ep {media.nextAiringEpisode.episode} in {formatTimeUntilAiring(media.nextAiringEpisode.timeUntilAiring)}
+						</HoloBadge>
+					{/if}
 				</div>
 
 				<h1 class="type-xl fw-bold">{title}</h1>
@@ -209,8 +223,56 @@
 						{/each}
 					</div>
 				{/if}
+
+				{#if streamingLinks.length > 0}
+					<div class="stack" style:--stack-gap="var(--space-2)" style="padding-top: 0.25rem;">
+						<span class="type-xs mono subtle">WATCH OFFICIALLY ON</span>
+						<div class="cluster" style:--cluster-gap="var(--space-2)">
+							{#each streamingLinks as link (link.id)}
+								<a href={link.url} target="_blank" rel="noopener noreferrer" class="stream-link">
+									<HoloButton variant="mercury" size="sm">
+										{link.site} ↗
+									</HoloButton>
+								</a>
+							{/each}
+						</div>
+					</div>
+				{/if}
 			</div>
 		</section>
+
+		{#if streamingEpisodes.length > 0}
+			<section class="stack" style:--stack-gap="var(--space-4)">
+				<div class="row">
+					<div class="stack" style:--stack-gap="0.15rem">
+						<span class="type-xs mono subtle">ANILIST · OFFICIAL STREAMS</span>
+						<h2 class="type-lg fw-bold">Available Episodes</h2>
+					</div>
+					<span class="type-xs mono subtle">{streamingEpisodes.length} EPISODES</span>
+				</div>
+
+				<div class="stream-ep-grid">
+					{#each streamingEpisodes as ep (ep.url)}
+						<a
+							href={ep.url}
+							target="_blank"
+							rel="noopener noreferrer"
+							class="stream-ep-card"
+						>
+							{#if ep.thumbnail}
+								<img src={ep.thumbnail} alt={ep.title} loading="lazy" class="stream-ep-thumb" />
+							{/if}
+							<div class="stream-ep-info">
+								<span class="type-sm fw-medium stream-ep-title">{ep.title}</span>
+								{#if ep.site}
+									<span class="type-xs mono subtle">{ep.site} ↗</span>
+								{/if}
+							</div>
+						</a>
+					{/each}
+				</div>
+			</section>
+		{/if}
 
 		{#if data.recommendations.length > 0}
 			<AnimeShelf
@@ -412,5 +474,54 @@
 		border-radius: var(--radius-xs);
 		background: var(--bg-obsidian);
 		color: var(--fg-secondary);
+	}
+
+	.stream-link {
+		text-decoration: none;
+		display: inline-flex;
+	}
+
+	.stream-ep-grid {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(min(100%, 15.5rem), 1fr));
+		gap: var(--space-4);
+	}
+
+	.stream-ep-card {
+		display: flex;
+		flex-direction: column;
+		overflow: hidden;
+		border-radius: var(--radius-md);
+		background: var(--bg-obsidian);
+		text-decoration: none;
+		color: var(--fg-primary);
+		transition: transform var(--duration-fast) var(--ease-mercury);
+	}
+
+	.stream-ep-card:hover {
+		transform: translateY(-3px);
+	}
+
+	.stream-ep-thumb {
+		width: 100%;
+		aspect-ratio: 16 / 9;
+		object-fit: cover;
+		background: var(--bg-mercury-2);
+	}
+
+	.stream-ep-info {
+		display: flex;
+		flex-direction: column;
+		gap: 0.25rem;
+		padding: 0.7rem 0.85rem;
+	}
+
+	.stream-ep-title {
+		display: -webkit-box;
+		-webkit-line-clamp: 2;
+		line-clamp: 2;
+		-webkit-box-orient: vertical;
+		overflow: hidden;
+		line-height: 1.35;
 	}
 </style>
