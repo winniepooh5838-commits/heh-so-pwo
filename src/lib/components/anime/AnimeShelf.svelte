@@ -43,6 +43,24 @@
 {/if}
 
 <style>
+	.ui-shelf-row {
+		display: flex;
+		gap: var(--space-3);
+		overflow-x: auto;
+		padding-bottom: var(--space-2);
+		scroll-snap-type: x proximity;
+		scrollbar-width: none;
+	}
+
+	.ui-shelf-row::-webkit-scrollbar {
+		display: none;
+	}
+
+	.ui-shelf-row-item {
+		flex: 0 0 clamp(9.5rem, 12.5vw, 11.75rem);
+		scroll-snap-align: start;
+	}
+
 	.ui-shelf-grid {
 		display: grid;
 		grid-template-columns: repeat(auto-fill, minmax(min(100%, 9.75rem), 1fr));
