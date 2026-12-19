@@ -17,29 +17,44 @@
 		type AnimeMedia
 	} from '#lib/api/anilist.js';
 	import {
-		loadCustomSource,
+		fetchAnimePaheEpisodes,
+		matchAnimePahe,
+		resolveAnimePaheStream,
+		type AnimePaheEpisode,
+		type AnimePaheMatch
+	} from '#lib/api/animepahe.js';
+	import {
 		loadProgress,
 		loadWatchlist,
 		recordEpisode,
-		saveCustomSource,
 		saveProgress,
 		saveWatchlist
 	} from '#lib/stores/watchlist.js';
 	import type { ToastItem } from '#lib/components/ui/HoloToast.svelte';
 	import type { PageProps } from './$types';
 
-	const DEMO_HLS_STREAM = 'https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8';
-
 	let { data }: PageProps = $props();
 
 	let selectedEpisode = $state(1);
 	let playerMode = $state('native');
-	let customSourceUrl = $state('');
-	let sourceInput = $state('');
-	let savedStartTime = $state(0);
 	let watchlist = $state<AnimeMedia[]>([]);
 	let toasts = $state<ToastItem[]>([]);
 	let toastCounter = 0;
+
+	let paheMatch = $state<AnimePaheMatch | null>(null);
+	let paheEpisodes = $state<AnimePaheEpisode[]>([]);
+	let paheLoading = $state(false);
+	let paheError = $state('');
+	let streamLoading = $state(false);
+	let streamError = $state('');
+	let activeStreamUrl = $state('');
+	let activeQuality = $state('');
+	let activeAudio = $state('');
+	let manualSourceUrl = $state('');
+	let manualInput = $state('');
+	let savedStartTime = $state(0);
+	let resolveRequest = 0;
+	let loadRequest = 0;
 
 	const media = $derived(data.media);
 	const title = $derived(getDisplayTitle(media));
@@ -47,22 +62,33 @@
 	const studio = $derived(media.studios?.nodes?.[0]?.name ?? null);
 	const inWatchlist = $derived(watchlist.some((item) => item.id === media.id));
 
-	const episodeCount = $derived(Math.min(media.episodes ?? 12, 100));
-	const episodes = $derived(Array.from({ length: episodeCount }, (_, i) => i + 1));
-
-	const hasYoutubeTrailer = $derived(
-		media.trailer?.site === 'youtube' && Boolean(media.trailer?.id)
-	);
+	const hasYoutubeTrailer = $derived(media.trailer?.site === 'youtube' && Boolean(media.trailer?.id));
 	const embedUrl = $derived(
-		hasYoutubeTrailer
-			? `https://www.youtube-nocookie.com/embed/${media.trailer!.id}?rel=0&modestbranding=1`
-			: null
+		hasYoutubeTrailer ? `https://www.youtube-nocookie.com/embed/${media.trailer!.id}?rel=0&modestbranding=1` : null
 	);
-	const streamingLinks = $derived(
-		(media.externalLinks ?? []).filter((link) => link.type === 'STREAMING')
-	);
+	const streamingLinks = $derived((media.externalLinks ?? []).filter((link) => link.type === 'STREAMING'));
 	const streamingEpisodes = $derived(media.streamingEpisodes ?? []);
-	const activeStreamSrc = $derived(customSourceUrl.trim() || DEMO_HLS_STREAM);
+
+	const displayEpisodeCount = $derived(paheEpisodes.length > 0 ? paheEpisodes.length : Math.min(media.episodes ?? 12, 100));
+	const episodes = $derived.by(() => {
+		if (paheEpisodes.length > 0) {
+			return paheEpisodes.map((ep) => ({
+				number: ep.number,
+				label: ep.title || `Episode ${ep.number}`,
+				session: ep.session,
+				snapshot: ep.snapshot ?? null
+			}));
+		}
+		return Array.from({ length: displayEpisodeCount }, (_, i) => ({
+			number: i + 1,
+			label: `Episode ${i + 1}`,
+			session: null as string | null,
+			snapshot: null as string | null
+		}));
+	});
+
+	const selectedPaheEpisode = $derived(paheEpisodes.find((ep) => ep.number === selectedEpisode) ?? null);
+	const activePoster = $derived(selectedPaheEpisode?.snapshot || media.bannerImage || media.coverImage.extraLarge);
 	const playerModeTabs = $derived(
 		hasYoutubeTrailer
 			? [
@@ -72,53 +98,139 @@
 			: [{ id: 'native', label: 'Native Player' }]
 	);
 
-	function syncEpisodeState(animeId: number, ep: number) {
-		const savedUrl = loadCustomSource(animeId, ep);
-		customSourceUrl = savedUrl;
-		sourceInput = savedUrl;
-		savedStartTime = loadProgress(animeId, ep);
-	}
-
-	onMount(() => {
-		watchlist = loadWatchlist();
-		recordEpisode(media, selectedEpisode);
-		syncEpisodeState(media.id, selectedEpisode);
-	});
-
-	$effect(() => {
-		void media.id;
-		selectedEpisode = 1;
-		playerMode = 'native';
-		syncEpisodeState(media.id, 1);
-	});
+	const playerSrc = $derived(manualSourceUrl.trim() || activeStreamUrl);
+	const playerBadge = $derived(
+		manualSourceUrl.trim()
+			? 'MANUAL'
+			: activeQuality
+				? `${activeQuality}${activeAudio ? ` · ${activeAudio.toUpperCase()}` : ''}`
+				: paheMatch
+					? 'ANIMEPAHE'
+					: 'STREAM'
+	);
 
 	function pushToast(toastTitle: string, detail?: string) {
 		const id = ++toastCounter;
 		toasts = [...toasts.slice(-2), { id, title: toastTitle, detail }];
 		setTimeout(() => {
 			toasts = toasts.filter((t) => t.id !== id);
-		}, 3000);
+		}, 3200);
 	}
+
+	async function loadAnimePaheFor(mediaItem: AnimeMedia): Promise<{ match: AnimePaheMatch; episodes: AnimePaheEpisode[] } | null> {
+		const req = ++loadRequest;
+		paheLoading = true;
+		paheError = '';
+		paheMatch = null;
+		paheEpisodes = [];
+		activeStreamUrl = '';
+		streamError = '';
+
+		try {
+			const match = await matchAnimePahe(mediaItem);
+			if (req !== loadRequest) return null;
+			if (!match) {
+				paheError = 'No AnimePahe match found for this title. You can still paste a manual stream URL.';
+				return null;
+			}
+			paheMatch = match;
+			const eps = await fetchAnimePaheEpisodes(match.session);
+			if (req !== loadRequest) return null;
+			paheEpisodes = eps;
+			if (eps.length === 0) {
+				paheError = 'AnimePahe matched, but no episodes were returned.';
+			}
+			return { match, episodes: eps };
+		} catch (e) {
+			if (req !== loadRequest) return null;
+			paheError = e instanceof Error ? e.message : 'Failed to load AnimePahe data.';
+			return null;
+		} finally {
+			if (req === loadRequest) paheLoading = false;
+		}
+	}
+
+	async function resolveEpisodeStream(epNumber: number, match = paheMatch, eps = paheEpisodes) {
+		const req = ++resolveRequest;
+		activeStreamUrl = '';
+		activeQuality = '';
+		activeAudio = '';
+		streamError = '';
+		savedStartTime = loadProgress(media.id, epNumber);
+
+		if (manualSourceUrl.trim()) {
+			return;
+		}
+		if (!match) return;
+
+		const ep = eps.find((e) => e.number === epNumber);
+		if (!ep) {
+			streamError = `Episode ${epNumber} is not available on AnimePahe yet.`;
+			return;
+		}
+
+		streamLoading = true;
+		try {
+			const resolved = await resolveAnimePaheStream(match.session, ep.session);
+			if (req !== resolveRequest) return;
+			if (!resolved) {
+				streamError = 'Could not resolve a playable stream for this episode.';
+				return;
+			}
+			activeStreamUrl = resolved.streamUrl;
+			activeQuality = resolved.quality || '';
+			activeAudio = resolved.audio || '';
+		} catch (e) {
+			if (req !== resolveRequest) return;
+			streamError = e instanceof Error ? e.message : 'Failed to resolve stream.';
+		} finally {
+			if (req === resolveRequest) streamLoading = false;
+		}
+	}
+
+	onMount(() => {
+		watchlist = loadWatchlist();
+	});
+
+	$effect(() => {
+		const m = media;
+		selectedEpisode = 1;
+		playerMode = 'native';
+		manualSourceUrl = '';
+		manualInput = '';
+		savedStartTime = loadProgress(m.id, 1);
+		recordEpisode(m, 1);
+		void (async () => {
+			const loaded = await loadAnimePaheFor(m);
+			if (loaded) {
+				await resolveEpisodeStream(1, loaded.match, loaded.episodes);
+			}
+		})();
+	});
 
 	function selectEpisode(ep: number) {
+		if (ep === selectedEpisode) return;
 		selectedEpisode = ep;
 		playerMode = 'native';
-		syncEpisodeState(media.id, ep);
 		recordEpisode(media, ep);
-		pushToast(`Episode ${ep}`, customSourceUrl ? 'Loaded custom stream' : 'Ready to play');
+		void resolveEpisodeStream(ep);
+		pushToast(`Episode ${ep}`, paheMatch ? 'Resolving stream...' : 'Episode selected');
 	}
 
-	function applyCustomSource(e: SubmitEvent) {
+	function applyManualSource(e: SubmitEvent) {
 		e.preventDefault();
-		const trimmed = sourceInput.trim();
-		saveCustomSource(media.id, selectedEpisode, trimmed);
-		customSourceUrl = trimmed;
+		const trimmed = manualInput.trim();
+		manualSourceUrl = trimmed;
+		activeStreamUrl = '';
+		activeQuality = '';
+		activeAudio = '';
+		streamError = '';
 		savedStartTime = 0;
 		playerMode = 'native';
-		pushToast(
-			trimmed ? 'Stream Loaded' : 'Reset to Demo Stream',
-			`Episode ${selectedEpisode}`
-		);
+		pushToast(trimmed ? 'Manual stream loaded' : 'Manual stream cleared', `Episode ${selectedEpisode}`);
+		if (!trimmed) {
+			void resolveEpisodeStream(selectedEpisode);
+		}
 	}
 
 	function handleProgress(time: number, dur: number) {
@@ -128,9 +240,9 @@
 	}
 
 	function handleEpisodeEnded() {
-		if (selectedEpisode < episodeCount) {
-			selectEpisode(selectedEpisode + 1);
-			pushToast('Up Next', `Auto-selected Episode ${selectedEpisode}`);
+		if (selectedEpisode < displayEpisodeCount) {
+			const next = selectedEpisode + 1;
+			selectEpisode(next);
 		}
 	}
 
@@ -174,17 +286,17 @@
 	</header>
 
 	<main class="shell main-content stack" style:--stack-gap="var(--space-10)">
-		<!-- Player Stage -->
 		<section class="stack" style:--stack-gap="var(--space-4)">
 			<div class="row" style="flex-wrap: wrap;">
 				<HoloTabs items={playerModeTabs} bind:value={playerMode} />
-				<HoloBadge variant={customSourceUrl ? 'prism' : 'mercury'}>
-					{playerMode === 'trailer'
-						? 'Official Trailer'
-						: customSourceUrl
-							? `EP ${selectedEpisode} · Custom Stream`
-							: `EP ${selectedEpisode} · Demo HLS Stream`}
-				</HoloBadge>
+				<div class="cluster" style:--cluster-gap="var(--space-2)">
+					<HoloBadge variant={paheMatch ? 'prism' : 'mercury'}>
+						{paheMatch ? `AnimePahe: ${paheMatch.title}` : paheLoading ? 'Matching AnimePahe...' : 'AnimePahe not linked'}
+					</HoloBadge>
+					<HoloBadge variant="mercury">
+						{playerMode === 'trailer' ? 'Official Trailer' : `EP ${selectedEpisode} · ${playerBadge}`}
+					</HoloBadge>
+				</div>
 			</div>
 
 			<div class="player-layout">
@@ -198,40 +310,58 @@
 								allowfullscreen
 								class="player-iframe"
 							></iframe>
-						{:else}
+						{:else if playerSrc}
 							<VideoPlayer
-								src={activeStreamSrc}
-								poster={media.bannerImage || media.coverImage.extraLarge}
+								src={playerSrc}
+								poster={activePoster}
 								title={`${title} — Episode ${selectedEpisode}`}
-								badge={customSourceUrl ? 'HLS / MP4' : 'DEMO HLS'}
+								badge={playerBadge}
 								startTime={savedStartTime}
 								onprogress={handleProgress}
 								onended={handleEpisodeEnded}
 							/>
+						{:else}
+							<div class="player-empty stack" style:--stack-gap="var(--space-3)">
+								{#if streamLoading || paheLoading}
+									<p class="type-md fw-semibold">Resolving stream...</p>
+									<p class="type-sm muted">Matching AnimePahe and extracting the HLS source for this episode.</p>
+								{:else}
+									<p class="type-md fw-semibold">No playable stream loaded</p>
+									<p class="type-sm muted">
+										{streamError || paheError || 'Select an episode or paste a manual .m3u8 / .mp4 URL below.'}
+									</p>
+								{/if}
+							</div>
 						{/if}
 					</div>
 
-					<form class="source-bar" onsubmit={applyCustomSource}>
+					{#if streamError && playerSrc === ''}
+						<p class="type-xs subtle">{streamError}</p>
+					{/if}
+					{#if paheError}
+						<p class="type-xs subtle">{paheError}</p>
+					{/if}
+
+					<form class="source-bar" onsubmit={applyManualSource}>
 						<div class="source-input">
 							<HoloInput
-								placeholder="Paste licensed .m3u8 or .mp4 stream URL for this episode..."
-								bind:value={sourceInput}
-								aria-label="Custom stream URL"
+								placeholder="Optional: paste a direct .m3u8 / .mp4 URL to override this episode..."
+								bind:value={manualInput}
+								aria-label="Manual stream URL"
 							/>
 						</div>
-						<HoloButton type="submit" variant="chrome" size="md">Load Stream</HoloButton>
-						{#if customSourceUrl}
+						<HoloButton type="submit" variant="chrome" size="md">Load URL</HoloButton>
+						{#if manualSourceUrl}
 							<HoloButton
 								variant="ghost"
 								size="md"
 								onclick={() => {
-									sourceInput = '';
-									saveCustomSource(media.id, selectedEpisode, '');
-									customSourceUrl = '';
-									pushToast('Cleared Custom Stream', `Episode ${selectedEpisode}`);
+									manualInput = '';
+									manualSourceUrl = '';
+									void resolveEpisodeStream(selectedEpisode);
 								}}
 							>
-								Reset
+								Use AnimePahe
 							</HoloButton>
 						{/if}
 					</form>
@@ -240,26 +370,32 @@
 				<aside class="episode-panel stack" style:--stack-gap="var(--space-3)">
 					<div class="row">
 						<span class="type-xs mono subtle">EPISODES</span>
-						<span class="type-xs mono subtle">{episodeCount} TOTAL</span>
+						<span class="type-xs mono subtle">
+							{paheEpisodes.length > 0 ? `${paheEpisodes.length} FROM ANIMEPAHE` : `${displayEpisodeCount} LISTED`}
+						</span>
 					</div>
 
 					<div class="episode-grid">
-						{#each episodes as ep (ep)}
+						{#each episodes as ep (ep.number)}
 							<button
 								type="button"
 								class="ep-btn mono"
-								data-active={selectedEpisode === ep ? '' : undefined}
-								onclick={() => selectEpisode(ep)}
+								data-active={selectedEpisode === ep.number ? '' : undefined}
+								onclick={() => selectEpisode(ep.number)}
+								title={ep.label}
 							>
-								{String(ep).padStart(2, '0')}
+								{String(ep.number).padStart(2, '0')}
 							</button>
 						{/each}
 					</div>
+
+					{#if paheMatch}
+						<p class="type-xs subtle">Source: AnimePahe (auto-matched). Click an episode to resolve and play.</p>
+					{/if}
 				</aside>
 			</div>
 		</section>
 
-		<!-- Metadata & Synopsis -->
 		<section class="detail-grid">
 			<div class="detail-poster">
 				<img src={media.coverImage.extraLarge || media.coverImage.large} alt={title} />
@@ -327,7 +463,7 @@
 
 				{#if streamingLinks.length > 0}
 					<div class="stack" style:--stack-gap="var(--space-2)" style="padding-top: 0.25rem;">
-						<span class="type-xs mono subtle">WATCH OFFICIALLY ON</span>
+						<span class="type-xs mono subtle">OFFICIAL LINKS</span>
 						<div class="cluster" style:--cluster-gap="var(--space-2)">
 							{#each streamingLinks as link (link.id)}
 								<a href={link.url} target="_blank" rel="noopener noreferrer" class="stream-link">
@@ -354,12 +490,7 @@
 
 				<div class="stream-ep-grid">
 					{#each streamingEpisodes as ep (ep.url)}
-						<a
-							href={ep.url}
-							target="_blank"
-							rel="noopener noreferrer"
-							class="stream-ep-card"
-						>
+						<a href={ep.url} target="_blank" rel="noopener noreferrer" class="stream-ep-card">
 							{#if ep.thumbnail}
 								<img src={ep.thumbnail} alt={ep.title} loading="lazy" class="stream-ep-thumb" />
 							{/if}
@@ -454,6 +585,17 @@
 		width: 100%;
 		height: 100%;
 		border: 0;
+	}
+
+	.player-empty {
+		position: absolute;
+		inset: 0;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		text-align: center;
+		padding: var(--space-8);
+		background: linear-gradient(180deg, oklch(0.14 0 0), oklch(0.08 0 0));
 	}
 
 	.source-bar {
