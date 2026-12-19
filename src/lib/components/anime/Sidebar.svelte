@@ -62,7 +62,7 @@
 									</svg>
 								{/if}
 							</span>
-							<span class="nav-label">{item.label}</span>
+							<span class="nav-label"><span>{item.label}</span></span>
 						</a>
 					{:else}
 						<button
@@ -101,7 +101,7 @@
 									</svg>
 								{/if}
 							</span>
-							<span class="nav-label">{item.label}</span>
+							<span class="nav-label"><span>{item.label}</span></span>
 						</button>
 					{/if}
 				{/each}
@@ -163,7 +163,7 @@
 	.icon-nav {
 		display: flex;
 		align-items: center;
-		gap: 0.75rem;
+		gap: 0.35rem;
 	}
 
 	.icon-nav-item {
@@ -171,18 +171,20 @@
 		display: inline-flex;
 		align-items: center;
 		height: 2.35rem;
-		padding-inline: 0.45rem;
+		padding-inline: 0.65rem;
 		border: 0;
+		border-radius: var(--radius-control);
 		background: transparent;
 		text-decoration: none;
 		color: #8c8c8c;
-		font-size: 0.86rem;
+		font-size: 0.85rem;
 		font-weight: 500;
 		white-space: nowrap;
 		cursor: pointer;
 		transition:
-			color 200ms var(--ease-mercury),
-			padding 240ms var(--ease-mercury);
+			color 220ms cubic-bezier(0.22, 1, 0.36, 1),
+			background 240ms cubic-bezier(0.22, 1, 0.36, 1),
+			padding 280ms cubic-bezier(0.22, 1, 0.36, 1);
 	}
 
 	.nav-svg {
@@ -190,55 +192,90 @@
 		align-items: center;
 		justify-content: center;
 		flex-shrink: 0;
+		transition: transform 320ms cubic-bezier(0.34, 1.56, 0.64, 1);
 	}
 
-	/* Hover-reveal label matching screenshot */
+	/* Silky grid-based hover-reveal label (zero jitter) */
 	.nav-label {
-		display: inline-block;
-		max-width: 0;
-		opacity: 0;
-		margin-left: 0;
+		display: inline-grid;
+		grid-template-columns: 0fr;
 		overflow: hidden;
-		white-space: nowrap;
+		margin-left: 0;
+		opacity: 0;
+		transform: translateX(-6px);
+		filter: blur(2px);
 		color: #ebebeb;
 		transition:
-			max-width 280ms var(--ease-mercury),
-			opacity 220ms var(--ease-mercury),
-			margin-left 240ms var(--ease-mercury);
+			grid-template-columns 340ms cubic-bezier(0.22, 1, 0.36, 1),
+			opacity 240ms cubic-bezier(0.22, 1, 0.36, 1),
+			transform 320ms cubic-bezier(0.22, 1, 0.36, 1),
+			filter 260ms cubic-bezier(0.22, 1, 0.36, 1),
+			margin-left 280ms cubic-bezier(0.22, 1, 0.36, 1);
+	}
+
+	.nav-label::before {
+		content: none;
+	}
+
+	.nav-label > span {
+		min-width: 0;
+		overflow: hidden;
+		white-space: nowrap;
 	}
 
 	.icon-nav-item:hover {
 		color: #ebebeb;
+		background: rgba(24, 24, 24, 0.6);
+		padding-inline: 0.78rem;
+	}
+
+	.icon-nav-item:hover .nav-svg {
+		transform: scale(1.1);
+	}
+
+	.icon-nav-item[aria-label='Settings']:hover .nav-svg {
+		transform: scale(1.08) rotate(36deg);
 	}
 
 	.icon-nav-item:hover .nav-label,
 	.icon-nav-item:focus-visible .nav-label {
-		max-width: 7rem;
+		grid-template-columns: 1fr;
 		opacity: 1;
-		margin-left: 0.5rem;
+		transform: translateX(0);
+		filter: blur(0);
+		margin-left: 0.48rem;
 	}
 
-	/* Active icon + crisp white bottom underline */
+	/* Active icon + animated crisp white bottom underline */
 	.icon-nav-item[data-active] {
 		color: #f0f0f0;
+		background: rgba(24, 24, 24, 0.45);
 	}
 
 	.icon-nav-item::after {
 		content: '';
 		position: absolute;
-		left: 0.35rem;
-		right: 0.35rem;
-		bottom: 0;
+		left: 0.5rem;
+		right: 0.5rem;
+		bottom: -0.1rem;
 		height: 2px;
 		border-radius: 1px;
 		background: #f0f0f0;
 		transform: scaleX(0);
+		opacity: 0;
 		transform-origin: center;
-		transition: transform 220ms var(--ease-mercury);
+		transition:
+			transform 280ms cubic-bezier(0.22, 1, 0.36, 1),
+			opacity 220ms ease;
 	}
 
 	.icon-nav-item[data-active]::after {
 		transform: scaleX(1);
+		opacity: 1;
+	}
+
+	.icon-nav-item:active .nav-svg {
+		transform: scale(0.94);
 	}
 
 	.cmd-btn {
