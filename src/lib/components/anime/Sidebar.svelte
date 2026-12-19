@@ -379,11 +379,11 @@
 		left: 0;
 		bottom: 0;
 		z-index: 50;
-		width: 15.25rem;
+		width: min(88vw, 18.5rem);
 		display: flex;
 		flex-direction: column;
 		justify-content: space-between;
-		padding: 0.9rem 0.65rem 0.85rem;
+		padding: 1.05rem 0.9rem 1rem;
 		background: #111111;
 		border-right: 1px solid rgba(255, 255, 255, 0.03);
 		color: #ebebeb;
@@ -424,7 +424,7 @@
 	}
 
 	.brand-wordmark {
-		font-size: 1.32rem;
+		font-size: 1.55rem;
 		font-weight: 800;
 		letter-spacing: 0.04em;
 		line-height: 1;
@@ -460,16 +460,16 @@
 	.nav-item {
 		display: flex;
 		align-items: center;
-		gap: 0.78rem;
+		gap: 0.9rem;
 		width: 100%;
-		height: 2.35rem;
-		padding-inline: 0.68rem;
-		border-radius: 0.48rem;
+		height: 2.65rem;
+		padding-inline: 0.8rem;
+		border-radius: 0.52rem;
 		border: 0;
 		background: transparent;
 		text-decoration: none;
 		text-align: left;
-		font-size: 0.88rem;
+		font-size: 0.94rem;
 		font-weight: 500;
 		color: #8c8c8c;
 		cursor: pointer;
