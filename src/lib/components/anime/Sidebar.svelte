@@ -282,7 +282,8 @@
 		width: 2.35rem;
 		height: 2.35rem;
 		border-radius: 0.5rem;
-		border: 1px solid rgba(255, 255, 255, 0.08);
+		border: 0;
+		outline: none;
 		background: #141414;
 		color: #ebebeb;
 		display: grid;
@@ -465,7 +466,8 @@
 		height: 2.45rem;
 		padding-inline: 0.72rem;
 		border-radius: 0.375rem;
-		border: 1px solid transparent;
+		border: 0;
+		outline: none;
 		background: transparent;
 		text-decoration: none;
 		text-align: left;
@@ -475,8 +477,7 @@
 		cursor: pointer;
 		transition:
 			background 140ms ease,
-			color 140ms ease,
-			border-color 140ms ease;
+			color 140ms ease;
 	}
 
 	.nav-item:hover {
@@ -486,7 +487,9 @@
 
 	.nav-item[data-active] {
 		background: #181818;
-		border-color: rgba(255, 255, 255, 0.04);
+		border: 0;
+		outline: none;
+		box-shadow: none;
 		color: #f0f0f0;
 		font-weight: 600;
 	}
