@@ -18,53 +18,63 @@
 
 @layer tokens {
 	:root {
-		/* Surfaces — White-First Sculpted Alabaster & Liquid Silver (Zero Borders) */
-		--bg-void: oklch(0.962 0 0);
-		--bg-obsidian: oklch(0.922 0 0);
-		--bg-mercury-1: oklch(0.98 0 0);
-		--bg-mercury-2: oklch(0.996 0 0);
-		--bg-mercury-3: oklch(0.89 0 0);
+		/* Core Requested Palette */
+		--background: #0a0a0a;
+		--sidebar-bg: #111111;
+		--sidebar-border: rgba(255, 255, 255, 0.03);
+		--sidebar-active-bg: #181818;
+		--sidebar-hover-bg: rgba(24, 24, 24, 0.6);
+		--sidebar-fg: #ebebeb;
+		--sidebar-fg-active: #f0f0f0;
+		--sidebar-fg-inactive: #8c8c8c;
 
-		/* Foreground — Deep Ink Black & Neutral Charcoal */
-		--fg-primary: oklch(0.11 0 0);
-		--fg-secondary: oklch(0.36 0 0);
-		--fg-muted: oklch(0.5 0 0);
+		/* Surfaces Mapped to Dark Palette */
+		--bg-void: #0a0a0a;
+		--bg-obsidian: #111111;
+		--bg-mercury-1: #141414;
+		--bg-mercury-2: #181818;
+		--bg-mercury-3: #222222;
+
+		/* Foreground */
+		--fg-primary: #f0f0f0;
+		--fg-secondary: #ebebeb;
+		--fg-muted: #8c8c8c;
 
 		/* Single Accent Hue (Default: Purple = 292) */
 		--accent-hue: 292;
 		--accent-chroma: 0.21;
 
-		/* Liquid Mercury White / Silver / Ink */
-		--holo-white: oklch(1 0 0);
+		/* Liquid Mercury Silver / White */
+		--holo-white: #f0f0f0;
 		--holo-silver: oklch(0.84 0.008 var(--accent-hue));
-		--holo-chrome: oklch(0.24 0.01 var(--accent-hue));
+		--holo-chrome: oklch(0.72 0.01 var(--accent-hue));
 
-		/* Single-Accent Holographic Spectrum (tuned for crisp contrast on White) */
-		--accent-bright: oklch(0.76 calc(var(--accent-chroma) * 0.76) calc(var(--accent-hue) - 10));
-		--accent: oklch(0.58 var(--accent-chroma) var(--accent-hue));
-		--accent-deep: oklch(0.44 calc(var(--accent-chroma) * 0.92) calc(var(--accent-hue) + 12));
+		/* Single-Accent Holographic Spectrum */
+		--accent-bright: oklch(0.84 calc(var(--accent-chroma) * 0.72) calc(var(--accent-hue) - 10));
+		--accent: oklch(0.68 var(--accent-chroma) var(--accent-hue));
+		--accent-deep: oklch(0.48 calc(var(--accent-chroma) * 0.9) calc(var(--accent-hue) + 12));
 
 		/* Global Intensity Controls */
 		--holo-intensity: 0.85;
 		--mercury-gloss: 0.9;
 
-		/* Composite Gradients — White Mercury + Single Accent */
+		/* Composite Gradients */
 		--holo-prism-gradient: linear-gradient(
 			var(--holo-angle),
-			oklch(1 0 0) 0%,
+			#f0f0f0 0%,
 			var(--holo-silver) 24%,
 			var(--accent-bright) 48%,
 			var(--accent) 68%,
-			oklch(0.98 0 0) 100%
+			#f0f0f0 100%
 		);
 
 		--mercury-chrome-gradient: linear-gradient(
 			135deg,
-			oklch(1 0 0) 0%,
-			oklch(0.9 0 0) 32%,
-			oklch(0.76 0.015 var(--accent-hue)) 58%,
-			oklch(0.96 0 0) 84%,
-			oklch(1 0 0) 100%
+			#f0f0f0 0%,
+			#8c8c8c 32%,
+			#181818 58%,
+			#ebebeb 84%,
+			#f0f0f0 100%
 		);
 
 		/* Typography */
@@ -92,21 +102,15 @@
 		--radius-xl: 1rem;
 		--radius-pill: 9999px;
 
-		/* Elevation — 3 Sculpted Borderless Depth Tiers (Zero Hairlines/Outlines) */
-		--shadow-recessed:
-			inset 0 4px 14px oklch(0.15 0.015 var(--accent-hue) / 0.085),
-			inset 0 1px 3px oklch(0 0 0 / 0.05);
-		--shadow-mercury:
-			0 24px 48px -24px oklch(0.18 0.025 var(--accent-hue) / 0.16),
-			0 6px 18px -10px oklch(0 0 0 / 0.08),
-			inset 0 24px 36px -30px oklch(1 0 0 / 0.96);
+		/* Elevation — Kept strictly for inputs / overlays (cards stay flat) */
+		--shadow-recessed: inset 0 4px 16px rgba(0, 0, 0, 0.7);
+		--shadow-mercury: none;
 		--shadow-floating:
-			0 34px 72px -24px oklch(0.2 0.04 var(--accent-hue) / 0.24),
-			0 12px 28px -14px oklch(0 0 0 / 0.14),
-			inset 0 28px 40px -32px oklch(1 0 0 / 0.98);
+			0 24px 60px -18px rgba(0, 0, 0, 0.88),
+			0 8px 24px -10px color-mix(in oklab, var(--accent) 18%, transparent);
 		--shadow-glow-holo:
-			0 16px 36px -14px color-mix(in oklab, var(--accent) 42%, transparent),
-			0 6px 16px -8px oklch(0 0 0 / 0.1);
+			0 16px 36px -14px color-mix(in oklab, var(--accent) 44%, transparent),
+			0 6px 16px -8px rgba(0, 0, 0, 0.7);
 
 		/* Motion */
 		--ease-mercury: cubic-bezier(0.22, 1, 0.36, 1);
@@ -116,6 +120,6 @@
 		--duration-slow: 560ms;
 
 		/* Container */
-		--container-max: 74rem;
+		--container-max: 78rem;
 	}
 }

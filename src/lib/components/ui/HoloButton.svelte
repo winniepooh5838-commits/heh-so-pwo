@@ -198,22 +198,23 @@
 		animation: caustic-ripple 540ms var(--ease-mercury) forwards;
 	}
 
-	/* Variant: Mercury (borderless sculpted white/silver) */
+	/* Variant: Mercury (dark #181818 surface) */
 	.ui-holo-button[data-variant='mercury'] {
-		color: var(--fg-primary);
-		background: linear-gradient(180deg, oklch(1 0 0) 0%, oklch(0.92 0 0) 100%);
+		color: #ebebeb;
+		background: #181818;
 		border: 0;
-		box-shadow: 0 8px 20px -12px oklch(0 0 0 / 0.22);
+		box-shadow: none;
 	}
 
 	.ui-holo-button[data-variant='mercury']:hover:not(:disabled) {
-		background: linear-gradient(180deg, oklch(1 0 0) 0%, oklch(0.95 0 0) 100%);
+		color: #f0f0f0;
+		background: #222222;
 		box-shadow: var(--shadow-glow-holo);
 	}
 
-	/* Variant: Prism (borderless single-accent holographic CTA) */
+	/* Variant: Prism (single-accent CTA) */
 	.ui-holo-button[data-variant='prism'] {
-		color: oklch(0.99 0 0);
+		color: #f0f0f0;
 		font-weight: 600;
 		background: linear-gradient(
 			135deg,
@@ -226,32 +227,32 @@
 	}
 
 	.ui-holo-button[data-variant='prism']:hover:not(:disabled) {
-		filter: brightness(1.06);
+		filter: brightness(1.08);
 		box-shadow: 0 16px 34px -10px color-mix(in oklab, var(--accent) 68%, transparent);
 	}
 
-	/* Variant: Chrome (borderless deep ink-black CTA on white) */
+	/* Variant: Chrome (crisp high-contrast light button on #0a0a0a) */
 	.ui-holo-button[data-variant='chrome'] {
-		color: oklch(0.99 0 0);
+		color: #0a0a0a;
 		font-weight: 600;
-		background: linear-gradient(180deg, oklch(0.2 0 0) 0%, oklch(0.08 0 0) 100%);
+		background: #f0f0f0;
 		border: 0;
-		box-shadow: 0 12px 26px -12px oklch(0 0 0 / 0.45);
+		box-shadow: none;
 	}
 
 	.ui-holo-button[data-variant='chrome']:hover:not(:disabled) {
-		background: linear-gradient(180deg, oklch(0.26 0 0) 0%, oklch(0.11 0 0) 100%);
+		background: #ffffff;
 	}
 
 	/* Variant: Ghost */
 	.ui-holo-button[data-variant='ghost'] {
-		color: var(--fg-secondary);
+		color: #8c8c8c;
 		background: transparent;
 		border: 0;
 	}
 
 	.ui-holo-button[data-variant='ghost']:hover:not(:disabled) {
-		color: var(--fg-primary);
-		background: oklch(0 0 0 / 0.055);
+		color: #f0f0f0;
+		background: rgba(24, 24, 24, 0.6);
 	}
 </style>

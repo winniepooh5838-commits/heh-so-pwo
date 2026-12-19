@@ -10,8 +10,8 @@
 		HoloDock,
 		HoloInput,
 		HoloPopover,
-		HoloTabs,
-		HoloToast
+		HoloToast,
+		Sidebar
 	} from '#lib';
 	import {
 		ANIME_GENRES,
@@ -47,7 +47,7 @@
 		{ id: 'mono', label: 'Pure Ink', hue: 260, chroma: 0.0 }
 	];
 
-	const navTabs = [
+	const sidebarItems = [
 		{ id: 'discover', label: 'Discover' },
 		{ id: 'browse', label: 'Browse' },
 		{ id: 'mylist', label: 'My List' }
@@ -55,7 +55,6 @@
 
 	let activeTab = $state('discover');
 	let activeAccentId = $state('purple');
-	let darkMode = $state(false);
 	let searchQuery = $state('');
 	let selectedGenre = $state('All');
 	let searchResults = $state<AnimeMedia[]>([]);
@@ -171,12 +170,6 @@
 				window.location.href = '/lab';
 			}
 		},
-		{
-			id: 'toggle-theme',
-			group: 'THEME',
-			label: darkMode ? 'Switch to White Iridcury' : 'Switch to Obsidian Dark',
-			action: () => (darkMode = !darkMode)
-		},
 		...accentPresets.map((a) => ({
 			id: `accent-${a.id}`,
 			group: 'ACCENT',
@@ -191,18 +184,12 @@
 	const dockActions = $derived<DockAction[]>([
 		{ id: 'cmd', label: 'Search', badge: '⌘K', onclick: () => (commandOpen = true) },
 		{ id: 'discover', label: 'Discover', onclick: () => (activeTab = 'discover') },
-		{ id: 'mylist', label: `List (${watchlist.length})`, onclick: () => (activeTab = 'mylist') },
-		{
-			id: 'theme',
-			label: darkMode ? 'Light' : 'Dark',
-			onclick: () => (darkMode = !darkMode)
-		}
+		{ id: 'mylist', label: `List (${watchlist.length})`, onclick: () => (activeTab = 'mylist') }
 	]);
 </script>
 
 <div
-	class="page"
-	data-style={darkMode ? 'obsidian' : 'iridcury'}
+	class="app-shell"
 	style:--accent-hue={activeAccent.hue}
 	style:--accent-chroma={activeAccent.chroma}
 	style:--holo-intensity="0.85"
@@ -212,17 +199,16 @@
 	<HoloToast {toasts} ondismiss={dismissToast} />
 	<HoloDock actions={dockActions} />
 
-	<header class="shell topbar">
-		<div class="topbar-left">
-			<a href="/" class="brand" aria-label="Nimeko home">
-				<img src="/nimeko.png" alt="Nimeko" class="brand-icon" />
-				<span class="fw-bold type-md">Nimeko</span>
-			</a>
+	<Sidebar
+		items={sidebarItems}
+		activeId={activeTab}
+		watchlistCount={watchlist.length}
+		onSelect={(id) => (activeTab = id)}
+		onOpenCommand={() => (commandOpen = true)}
+	/>
 
-			<HoloTabs items={navTabs} bind:value={activeTab} />
-		</div>
-
-		<div class="topbar-right">
+	<div class="workspace">
+		<header class="topbar">
 			<div class="search-wrap">
 				<HoloInput
 					type="search"
@@ -233,28 +219,8 @@
 				/>
 			</div>
 
-			<HoloPopover id="nimeko-theme" triggerLabel="Theme">
+			<HoloPopover id="nimeko-theme" triggerLabel="Accent">
 				<div class="stack" style:--stack-gap="var(--space-4)">
-					<div class="stack" style:--stack-gap="var(--space-2)">
-						<span class="type-xs mono subtle">MODE</span>
-						<div class="cluster" style:--cluster-gap="var(--space-2)">
-							<HoloButton
-								variant={!darkMode ? 'chrome' : 'mercury'}
-								size="sm"
-								onclick={() => (darkMode = false)}
-							>
-								White
-							</HoloButton>
-							<HoloButton
-								variant={darkMode ? 'chrome' : 'mercury'}
-								size="sm"
-								onclick={() => (darkMode = true)}
-							>
-								Obsidian
-							</HoloButton>
-						</div>
-					</div>
-
 					<div class="stack" style:--stack-gap="var(--space-2)">
 						<span class="type-xs mono subtle">SINGLE ACCENT</span>
 						<div class="cluster" style:--cluster-gap="var(--space-2)">
@@ -275,10 +241,9 @@
 					</div>
 				</div>
 			</HoloPopover>
-		</div>
-	</header>
+		</header>
 
-	<main class="shell main-content stack" style:--stack-gap="var(--space-10)">
+		<main class="main-content stack" style:--stack-gap="var(--space-10)">
 		{#if activeTab === 'discover'}
 			{#if featured}
 				<div class="hero-wrap">
@@ -426,19 +391,23 @@
 			</span>
 			<a href="/lab" class="type-xs mono subtle">Iridcury UI Lab</a>
 		</footer>
-	</main>
+		</main>
+	</div>
 </div>
 
 <style>
-	.page {
+	.app-shell {
 		position: relative;
+		display: flex;
 		min-height: 100dvh;
-		padding-bottom: 6.5rem;
-		background: var(--bg-void);
-		color: var(--fg-primary);
-		transition:
-			background var(--duration-med) var(--ease-mercury),
-			color var(--duration-med) var(--ease-mercury);
+		background: #0a0a0a;
+		color: #f0f0f0;
+	}
+
+	.workspace {
+		flex: 1;
+		min-width: 0;
+		padding: 0 clamp(1.25rem, 3vw, 2.5rem) 6.5rem;
 	}
 
 	.topbar {
@@ -452,31 +421,14 @@
 		padding-block: var(--space-5);
 	}
 
-	.topbar-left,
-	.topbar-right {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: var(--space-4);
-	}
-
-	.brand {
-		display: inline-flex;
-		align-items: center;
-		gap: 0.6rem;
-		text-decoration: none;
-		color: var(--fg-primary);
-	}
-
-	.brand-icon {
-		width: 2rem;
-		height: 2rem;
-		object-fit: contain;
-		flex-shrink: 0;
-	}
-
 	.search-wrap {
-		width: min(100%, 16rem);
+		width: min(100%, 22rem);
+	}
+
+	@media (max-width: 56rem) {
+		.app-shell {
+			flex-direction: column;
+		}
 	}
 
 	.main-content {

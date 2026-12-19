@@ -42,10 +42,10 @@
 	.ui-holo-input-shell {
 		position: relative;
 		border-radius: var(--radius-control);
-		background: oklch(0.99 0 0);
+		background: #141414;
 		box-shadow:
-			0 12px 26px -14px oklch(0.15 0.02 var(--accent-hue) / 0.2),
-			0 2px 6px -2px oklch(0 0 0 / 0.08);
+			0 12px 26px -14px rgba(0, 0, 0, 0.82),
+			0 2px 6px -2px rgba(0, 0, 0, 0.6);
 		transition:
 			background var(--duration-med) var(--ease-mercury),
 			box-shadow var(--duration-med) var(--ease-mercury),
@@ -53,10 +53,10 @@
 	}
 
 	.ui-holo-input-shell:focus-within {
-		background: oklch(1 0 0);
+		background: #181818;
 		box-shadow:
-			0 16px 34px -12px color-mix(in oklab, var(--accent) 42%, transparent),
-			0 4px 12px -4px oklch(0 0 0 / 0.1);
+			0 16px 34px -14px color-mix(in oklab, var(--accent) 48%, rgba(0, 0, 0, 0.85)),
+			0 4px 12px -4px rgba(0, 0, 0, 0.65);
 		transform: translateY(-1px);
 	}
 

@@ -34,30 +34,26 @@
 	}
 
 	.ui-holo-badge[data-variant='mercury'] {
-		color: var(--fg-secondary);
-		background: oklch(0.9 0 0 / 0.85);
+		color: #ebebeb;
+		background: #181818;
 		border: 0;
 	}
 
 	.ui-holo-badge[data-variant='prism'] {
-		color: var(--fg-primary);
-		background: linear-gradient(
-			120deg,
-			color-mix(in oklab, var(--accent) 16%, oklch(0.97 0 0)),
-			oklch(0.93 0 0)
-		);
+		color: #f0f0f0;
+		background: color-mix(in oklab, var(--accent) 24%, #181818);
 		border: 0;
 	}
 
 	.ui-holo-badge[data-variant='chrome'] {
-		color: oklch(0.99 0 0);
-		background: linear-gradient(135deg, oklch(0.22 0 0), oklch(0.09 0 0));
+		color: #0a0a0a;
+		background: #f0f0f0;
 		border: 0;
 	}
 
 	.ui-holo-badge[data-variant='live'] {
-		color: var(--accent-deep);
-		background: color-mix(in oklab, var(--accent) 14%, oklch(0.97 0 0));
+		color: var(--accent-bright);
+		background: color-mix(in oklab, var(--accent) 18%, #141414);
 		border: 0;
 	}
 

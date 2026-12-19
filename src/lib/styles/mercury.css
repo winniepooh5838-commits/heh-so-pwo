@@ -18,8 +18,7 @@
 
 @layer components {
 	/*
-	 * Iridcury — White-First Borderless Liquid Mercury + Single-Accent Surface
-	 * Pure sculpted light-on-light elevation + pointer-reactive iridescence (zero borders)
+	 * Flat Borderless Dark Mercury Surface (#111111 / #181818 on #0a0a0a)
 	 */
 	.mercury-surface {
 		--mx: 50%;
@@ -33,19 +32,14 @@
 		border: 0;
 		outline: none;
 		border-radius: var(--surface-radius);
-		background:
-			radial-gradient(
-				110% 85% at var(--mx) var(--my),
-				oklch(1 0 0 / 0.95) 0%,
-				transparent 56%
-			),
-			linear-gradient(165deg, var(--bg-mercury-2) 0%, oklch(0.948 0 0) 100%);
+		background: var(--bg-obsidian);
 		box-shadow: none;
 		transform: perspective(900px) rotateX(var(--tilt-x)) rotateY(var(--tilt-y));
-		transition: transform var(--duration-fast) var(--ease-mercury);
+		transition:
+			transform var(--duration-fast) var(--ease-mercury),
+			background var(--duration-fast) var(--ease-mercury);
 	}
 
-	/* Pointer-reactive iridescent sheen on white mercury */
 	.mercury-surface::after {
 		content: '';
 		position: absolute;
@@ -53,11 +47,11 @@
 		border-radius: inherit;
 		background: radial-gradient(
 			320px circle at var(--mx) var(--my),
-			color-mix(in oklab, var(--accent) 18%, transparent) 0%,
-			color-mix(in oklab, var(--accent-bright) 12%, transparent) 36%,
+			rgba(255, 255, 255, 0.08) 0%,
+			color-mix(in oklab, var(--accent-bright) 10%, transparent) 36%,
 			transparent 72%
 		);
-		mix-blend-mode: multiply;
+		mix-blend-mode: screen;
 		opacity: calc(0.2 * var(--holo-intensity) * var(--mercury-gloss));
 		pointer-events: none;
 		z-index: 1;
@@ -65,58 +59,49 @@
 	}
 
 	.mercury-surface:hover::after {
-		opacity: calc(0.58 * var(--holo-intensity) * var(--mercury-gloss));
+		opacity: calc(0.75 * var(--holo-intensity) * var(--mercury-gloss));
 	}
 
-	/* Flat tonal variants (zero card elevation) */
 	.mercury-surface[data-elevation='recessed'] {
-		background: var(--bg-obsidian);
+		background: #0e0e0e;
 		box-shadow: none;
 	}
 
 	.mercury-surface[data-elevation='floating'] {
+		background: var(--sidebar-active-bg);
 		box-shadow: none;
 	}
 
-	/* Material Variant: Pearlescent Accent Foil */
 	.mercury-surface[data-material='prism'] {
 		background:
 			radial-gradient(
 				110% 85% at var(--mx) var(--my),
-				color-mix(in oklab, var(--accent-bright) 22%, white),
+				color-mix(in oklab, var(--accent-bright) 14%, transparent),
 				transparent 68%
 			),
 			linear-gradient(
 				var(--holo-angle),
-				oklch(0.998 0 0),
-				color-mix(in oklab, var(--accent) 11%, oklch(0.96 0 0)),
-				oklch(0.952 0 0)
+				#161616,
+				color-mix(in oklab, #111111 86%, var(--accent) 14%),
+				#131313
 			);
 		animation: holo-orbit 14s linear infinite;
 	}
 
-	/* Material Variant: Frosted White Acrylic Glass */
 	.mercury-surface[data-material='glass'] {
-		background:
-			radial-gradient(
-				100% 80% at var(--mx) var(--my),
-				oklch(1 0 0 / 0.85),
-				transparent 60%
-			),
-			oklch(0.985 0 0 / 0.72);
+		background: rgba(17, 17, 17, 0.86);
 		backdrop-filter: blur(22px) saturate(145%);
 		-webkit-backdrop-filter: blur(22px) saturate(145%);
 	}
 
-	/* Liquid Ink + Single Accent Text Utility */
 	.holo-text {
 		background: linear-gradient(
 			105deg,
-			oklch(0.09 0 0) 0%,
-			oklch(0.3 0 0) 30%,
-			var(--accent) 60%,
-			var(--accent-deep) 84%,
-			oklch(0.11 0 0) 100%
+			#f0f0f0 0%,
+			#ebebeb 30%,
+			var(--accent-bright) 60%,
+			var(--accent) 84%,
+			#f0f0f0 100%
 		);
 		background-size: 180% auto;
 		-webkit-background-clip: text;

@@ -46,9 +46,9 @@
 		height: 1.5rem;
 		padding: 0.2rem;
 		border-radius: var(--radius-xs);
-		background: oklch(0.86 0 0);
+		background: #181818;
 		border: 0;
-		box-shadow: inset 0 2px 6px oklch(0 0 0 / 0.12);
+		box-shadow: none;
 		transition:
 			background var(--duration-med) var(--ease-mercury),
 			box-shadow var(--duration-med) var(--ease-mercury);

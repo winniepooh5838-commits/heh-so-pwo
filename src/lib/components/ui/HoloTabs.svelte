@@ -73,9 +73,9 @@
 		gap: 0.2rem;
 		padding: 0.22rem;
 		border-radius: var(--radius-md);
-		background: oklch(0.905 0 0 / 0.92);
+		background: #111111;
 		border: 0;
-		box-shadow: inset 0 2px 8px oklch(0 0 0 / 0.07);
+		box-shadow: none;
 	}
 
 	.ui-holo-tab-indicator {
@@ -84,10 +84,8 @@
 		bottom: 0.22rem;
 		left: 0;
 		border-radius: var(--radius-control);
-		background: linear-gradient(180deg, oklch(1 0 0), oklch(0.965 0 0));
-		box-shadow:
-			0 6px 16px -8px oklch(0 0 0 / 0.2),
-			0 4px 14px -8px color-mix(in oklab, var(--accent) 45%, transparent);
+		background: #181818;
+		box-shadow: none;
 		pointer-events: none;
 		opacity: 0;
 		transition:
