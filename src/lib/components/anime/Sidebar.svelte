@@ -379,7 +379,7 @@
 		left: 0;
 		bottom: 0;
 		z-index: 50;
-		width: min(88vw, 18.5rem);
+		width: min(88vw, 16.5rem);
 		display: flex;
 		flex-direction: column;
 		justify-content: space-between;
@@ -460,22 +460,23 @@
 	.nav-item {
 		display: flex;
 		align-items: center;
-		gap: 0.9rem;
+		gap: 0.82rem;
 		width: 100%;
-		height: 2.65rem;
-		padding-inline: 0.8rem;
-		border-radius: 0.52rem;
-		border: 0;
+		height: 2.45rem;
+		padding-inline: 0.72rem;
+		border-radius: 0.375rem;
+		border: 1px solid transparent;
 		background: transparent;
 		text-decoration: none;
 		text-align: left;
-		font-size: 0.94rem;
+		font-size: 0.9rem;
 		font-weight: 500;
 		color: #8c8c8c;
 		cursor: pointer;
 		transition:
 			background 140ms ease,
-			color 140ms ease;
+			color 140ms ease,
+			border-color 140ms ease;
 	}
 
 	.nav-item:hover {
@@ -485,6 +486,7 @@
 
 	.nav-item[data-active] {
 		background: #181818;
+		border-color: rgba(255, 255, 255, 0.04);
 		color: #f0f0f0;
 		font-weight: 600;
 	}
