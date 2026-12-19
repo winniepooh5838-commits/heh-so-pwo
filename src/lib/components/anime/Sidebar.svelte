@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { onMount } from 'svelte';
+
 	export interface SidebarItem {
 		id: string;
 		label: string;
@@ -14,7 +16,71 @@
 	}
 
 	let { items, activeId, onSelect, onOpenCommand }: Props = $props();
+
+	let navEl = $state<HTMLElement | undefined>(undefined);
+	let itemEls: Record<string, HTMLElement | null> = {};
+	let underlineLeft = $state(0);
+	let underlineWidth = $state(0);
+	let ready = $state(false);
+	let hovered = $state(false);
+
+	function measure() {
+		const el = itemEls[activeId];
+		if (!el || !navEl) return;
+		const navRect = navEl.getBoundingClientRect();
+		const elRect = el.getBoundingClientRect();
+		underlineLeft = elRect.left - navRect.left + 6;
+		underlineWidth = Math.max(18, elRect.width - 12);
+		ready = true;
+	}
+
+	$effect(() => {
+		void activeId;
+		void items;
+		measure();
+	});
+
+	onMount(() => {
+		measure();
+		if (!navEl) return;
+
+		let rafId = 0;
+		const syncLoop = () => {
+			measure();
+			if (hovered) {
+				rafId = requestAnimationFrame(syncLoop);
+			}
+		};
+
+		const ro = new ResizeObserver(measure);
+		ro.observe(navEl);
+
+		const onEnter = () => {
+			hovered = true;
+			cancelAnimationFrame(rafId);
+			rafId = requestAnimationFrame(syncLoop);
+		};
+		const onLeave = () => {
+			setTimeout(() => {
+				hovered = false;
+				cancelAnimationFrame(rafId);
+				measure();
+			}, 360);
+		};
+
+		navEl.addEventListener('pointerenter', onEnter);
+		navEl.addEventListener('pointerleave', onLeave);
+
+		return () => {
+			ro.disconnect();
+			cancelAnimationFrame(rafId);
+			navEl?.removeEventListener('pointerenter', onEnter);
+			navEl?.removeEventListener('pointerleave', onLeave);
+		};
+	});
 </script>
+
+<svelte:window onresize={measure} />
 
 <header data-slot="nimeko-topbar" class="topbar-nav">
 	<div class="topbar-inner">
@@ -23,11 +89,20 @@
 				<img src="/nimeko.png" alt="Nimeko" class="brand-icon" />
 			</a>
 
-			<nav class="icon-nav" aria-label="Primary navigation">
+			<nav bind:this={navEl} class="icon-nav" aria-label="Primary navigation">
+				<span
+					class="nav-underline"
+					data-ready={ready ? '' : undefined}
+					style:transform={`translateX(${underlineLeft}px)`}
+					style:width={`${underlineWidth}px`}
+					aria-hidden="true"
+				></span>
+
 				{#each items as item (item.id)}
 					{@const active = activeId === item.id}
 					{#if item.href}
 						<a
+							bind:this={itemEls[item.id]}
 							href={item.href}
 							class="icon-nav-item"
 							data-active={active ? '' : undefined}
@@ -66,6 +141,7 @@
 						</a>
 					{:else}
 						<button
+							bind:this={itemEls[item.id]}
 							type="button"
 							class="icon-nav-item"
 							data-active={active ? '' : undefined}
@@ -161,9 +237,30 @@
 	}
 
 	.icon-nav {
+		position: relative;
 		display: flex;
 		align-items: center;
-		gap: 0.35rem;
+		gap: 0.7rem;
+	}
+
+	/* Single shared gliding white underline */
+	.nav-underline {
+		position: absolute;
+		left: 0;
+		bottom: 0;
+		height: 2px;
+		border-radius: 1px;
+		background: #f0f0f0;
+		opacity: 0;
+		pointer-events: none;
+		transition:
+			transform 320ms cubic-bezier(0.22, 1, 0.36, 1),
+			width 320ms cubic-bezier(0.22, 1, 0.36, 1),
+			opacity 180ms ease;
+	}
+
+	.nav-underline[data-ready] {
+		opacity: 1;
 	}
 
 	.icon-nav-item {
@@ -171,9 +268,8 @@
 		display: inline-flex;
 		align-items: center;
 		height: 2.35rem;
-		padding-inline: 0.65rem;
+		padding-inline: 0.45rem;
 		border: 0;
-		border-radius: var(--radius-control);
 		background: transparent;
 		text-decoration: none;
 		color: #8c8c8c;
@@ -181,10 +277,7 @@
 		font-weight: 500;
 		white-space: nowrap;
 		cursor: pointer;
-		transition:
-			color 220ms cubic-bezier(0.22, 1, 0.36, 1),
-			background 240ms cubic-bezier(0.22, 1, 0.36, 1),
-			padding 280ms cubic-bezier(0.22, 1, 0.36, 1);
+		transition: color 200ms cubic-bezier(0.22, 1, 0.36, 1);
 	}
 
 	.nav-svg {
@@ -192,29 +285,24 @@
 		align-items: center;
 		justify-content: center;
 		flex-shrink: 0;
-		transition: transform 320ms cubic-bezier(0.34, 1.56, 0.64, 1);
 	}
 
-	/* Silky grid-based hover-reveal label (zero jitter) */
+	/* Silky grid-track label reveal (zero scaling, zero jitter) */
 	.nav-label {
 		display: inline-grid;
 		grid-template-columns: 0fr;
 		overflow: hidden;
 		margin-left: 0;
 		opacity: 0;
-		transform: translateX(-6px);
+		transform: translateX(-5px);
 		filter: blur(2px);
 		color: #ebebeb;
 		transition:
-			grid-template-columns 340ms cubic-bezier(0.22, 1, 0.36, 1),
-			opacity 240ms cubic-bezier(0.22, 1, 0.36, 1),
-			transform 320ms cubic-bezier(0.22, 1, 0.36, 1),
-			filter 260ms cubic-bezier(0.22, 1, 0.36, 1),
-			margin-left 280ms cubic-bezier(0.22, 1, 0.36, 1);
-	}
-
-	.nav-label::before {
-		content: none;
+			grid-template-columns 300ms cubic-bezier(0.22, 1, 0.36, 1),
+			opacity 220ms cubic-bezier(0.22, 1, 0.36, 1),
+			transform 280ms cubic-bezier(0.22, 1, 0.36, 1),
+			filter 240ms cubic-bezier(0.22, 1, 0.36, 1),
+			margin-left 260ms cubic-bezier(0.22, 1, 0.36, 1);
 	}
 
 	.nav-label > span {
@@ -225,16 +313,6 @@
 
 	.icon-nav-item:hover {
 		color: #ebebeb;
-		background: rgba(24, 24, 24, 0.6);
-		padding-inline: 0.78rem;
-	}
-
-	.icon-nav-item:hover .nav-svg {
-		transform: scale(1.1);
-	}
-
-	.icon-nav-item[aria-label='Settings']:hover .nav-svg {
-		transform: scale(1.08) rotate(36deg);
 	}
 
 	.icon-nav-item:hover .nav-label,
@@ -246,36 +324,8 @@
 		margin-left: 0.48rem;
 	}
 
-	/* Active icon + animated crisp white bottom underline */
 	.icon-nav-item[data-active] {
 		color: #f0f0f0;
-		background: rgba(24, 24, 24, 0.45);
-	}
-
-	.icon-nav-item::after {
-		content: '';
-		position: absolute;
-		left: 0.5rem;
-		right: 0.5rem;
-		bottom: -0.1rem;
-		height: 2px;
-		border-radius: 1px;
-		background: #f0f0f0;
-		transform: scaleX(0);
-		opacity: 0;
-		transform-origin: center;
-		transition:
-			transform 280ms cubic-bezier(0.22, 1, 0.36, 1),
-			opacity 220ms ease;
-	}
-
-	.icon-nav-item[data-active]::after {
-		transform: scaleX(1);
-		opacity: 1;
-	}
-
-	.icon-nav-item:active .nav-svg {
-		transform: scale(0.94);
 	}
 
 	.cmd-btn {
