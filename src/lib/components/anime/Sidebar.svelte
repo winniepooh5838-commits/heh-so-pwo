@@ -18,39 +18,51 @@
 	let { items, activeId, onSelect, onOpenCommand }: Props = $props();
 
 	let navEl = $state<HTMLElement | undefined>(undefined);
+	let underlineEl = $state<HTMLSpanElement | undefined>(undefined);
 	let itemEls: Record<string, HTMLElement | null> = {};
-	let underlineLeft = $state(0);
-	let underlineWidth = $state(24);
-	let ready = $state(false);
 
-	function measure() {
+	let currentLeft = 0;
+	let currentWidth = 0;
+	let initialized = false;
+	let rafId = 0;
+
+	function getTargetBounds() {
 		const el = itemEls[activeId];
-		if (!el) return;
-		const iconEl = el.querySelector('.nav-svg') as HTMLElement | null;
-		const targetLeft = el.offsetLeft + (iconEl ? iconEl.offsetLeft : 0);
-		const targetWidth = iconEl ? iconEl.offsetWidth + 8 : el.offsetWidth;
-		underlineLeft = targetLeft - 4;
-		underlineWidth = Math.max(22, targetWidth);
-		ready = true;
+		if (!el || !navEl) return null;
+		const navRect = navEl.getBoundingClientRect();
+		const elRect = el.getBoundingClientRect();
+		return {
+			left: elRect.left - navRect.left + 4,
+			width: Math.max(20, elRect.width - 8)
+		};
 	}
 
-	$effect(() => {
-		void activeId;
-		void items;
-		const id = requestAnimationFrame(() => measure());
-		const settle = setTimeout(() => measure(), 320);
-		return () => {
-			cancelAnimationFrame(id);
-			clearTimeout(settle);
-		};
-	});
+	function tick() {
+		const target = getTargetBounds();
+		if (target && underlineEl) {
+			if (!initialized) {
+				currentLeft = target.left;
+				currentWidth = target.width;
+				initialized = true;
+			} else {
+				const ease = 0.22;
+				currentLeft += (target.left - currentLeft) * ease;
+				currentWidth += (target.width - currentWidth) * ease;
+				if (Math.abs(target.left - currentLeft) < 0.15) currentLeft = target.left;
+				if (Math.abs(target.width - currentWidth) < 0.15) currentWidth = target.width;
+			}
+			underlineEl.style.transform = `translate3d(${currentLeft.toFixed(2)}px, 0, 0)`;
+			underlineEl.style.width = `${currentWidth.toFixed(2)}px`;
+			underlineEl.style.opacity = '1';
+		}
+		rafId = requestAnimationFrame(tick);
+	}
 
 	onMount(() => {
-		measure();
+		rafId = requestAnimationFrame(tick);
+		return () => cancelAnimationFrame(rafId);
 	});
 </script>
-
-<svelte:window onresize={measure} />
 
 <header data-slot="nimeko-topbar" class="topbar-nav">
 	<div class="topbar-inner">
@@ -60,13 +72,7 @@
 			</a>
 
 			<nav bind:this={navEl} class="icon-nav" aria-label="Primary navigation">
-				<span
-					class="nav-underline"
-					data-ready={ready ? '' : undefined}
-					style:transform={`translateX(${underlineLeft}px)`}
-					style:width={`${underlineWidth}px`}
-					aria-hidden="true"
-				></span>
+				<span bind:this={underlineEl} class="nav-underline" aria-hidden="true"></span>
 
 				{#each items as item (item.id)}
 					{@const active = activeId === item.id}
@@ -213,7 +219,7 @@
 		gap: 0.7rem;
 	}
 
-	/* Single shared smoothly sliding white underline */
+	/* Single shared rAF-gliding underline spanning full icon + revealed label */
 	.nav-underline {
 		position: absolute;
 		left: 0;
@@ -224,14 +230,6 @@
 		opacity: 0;
 		will-change: transform, width;
 		pointer-events: none;
-		transition:
-			transform 380ms cubic-bezier(0.22, 1, 0.36, 1),
-			width 380ms cubic-bezier(0.22, 1, 0.36, 1),
-			opacity 160ms ease;
-	}
-
-	.nav-underline[data-ready] {
-		opacity: 1;
 	}
 
 	.icon-nav-item {
@@ -258,7 +256,6 @@
 		flex-shrink: 0;
 	}
 
-	/* Silky grid-track label reveal (zero scaling, zero jitter) */
 	.nav-label {
 		display: inline-grid;
 		grid-template-columns: 0fr;
