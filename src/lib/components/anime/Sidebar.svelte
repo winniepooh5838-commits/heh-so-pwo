@@ -45,11 +45,11 @@
 				currentWidth = target.width;
 				initialized = true;
 			} else {
-				const ease = 0.22;
+				const ease = 0.11;
 				currentLeft += (target.left - currentLeft) * ease;
 				currentWidth += (target.width - currentWidth) * ease;
-				if (Math.abs(target.left - currentLeft) < 0.15) currentLeft = target.left;
-				if (Math.abs(target.width - currentWidth) < 0.15) currentWidth = target.width;
+				if (Math.abs(target.left - currentLeft) < 0.1) currentLeft = target.left;
+				if (Math.abs(target.width - currentWidth) < 0.1) currentWidth = target.width;
 			}
 			underlineEl.style.transform = `translate3d(${currentLeft.toFixed(2)}px, 0, 0)`;
 			underlineEl.style.width = `${currentWidth.toFixed(2)}px`;
@@ -219,13 +219,13 @@
 		gap: 0.7rem;
 	}
 
-	/* Single shared rAF-gliding underline spanning full icon + revealed label */
+	/* Single shared slower, thinner rAF-gliding underline */
 	.nav-underline {
 		position: absolute;
 		left: 0;
 		bottom: 0;
-		height: 2px;
-		border-radius: 2px;
+		height: 1.5px;
+		border-radius: 1px;
 		background: #f0f0f0;
 		opacity: 0;
 		will-change: transform, width;
@@ -262,15 +262,15 @@
 		overflow: hidden;
 		margin-left: 0;
 		opacity: 0;
-		transform: translateX(-5px);
-		filter: blur(2px);
+		transform: translateX(-8px);
+		filter: blur(2.5px);
 		color: #ebebeb;
 		transition:
-			grid-template-columns 300ms cubic-bezier(0.22, 1, 0.36, 1),
-			opacity 220ms cubic-bezier(0.22, 1, 0.36, 1),
-			transform 280ms cubic-bezier(0.22, 1, 0.36, 1),
-			filter 240ms cubic-bezier(0.22, 1, 0.36, 1),
-			margin-left 260ms cubic-bezier(0.22, 1, 0.36, 1);
+			grid-template-columns 480ms cubic-bezier(0.22, 1, 0.36, 1) !important,
+			opacity 420ms cubic-bezier(0.22, 1, 0.36, 1) !important,
+			transform 480ms cubic-bezier(0.22, 1, 0.36, 1) !important,
+			filter 420ms cubic-bezier(0.22, 1, 0.36, 1) !important,
+			margin-left 440ms cubic-bezier(0.22, 1, 0.36, 1) !important;
 	}
 
 	.nav-label > span {
