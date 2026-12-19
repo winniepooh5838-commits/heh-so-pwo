@@ -200,6 +200,8 @@
 		items={sidebarItems}
 		activeId={activeTab}
 		watchlistCount={watchlist.length}
+		searchValue={searchQuery}
+		onSearchInput={handleSearchValue}
 		onSelect={(id) => {
 			if (id === 'trending') {
 				activeTab = 'discover';
@@ -211,26 +213,6 @@
 	/>
 
 	<div class="workspace">
-		<div class="workspace-search">
-			<div class="search-bar">
-				<svg class="search-icon" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-					<circle cx="11" cy="11" r="8" />
-					<path d="m21 21-4.3-4.3" />
-				</svg>
-				<input
-					type="search"
-					value={searchQuery}
-					placeholder="Search Anime"
-					aria-label="Search Anime"
-					class="search-input"
-					oninput={(e) => handleSearchValue((e.currentTarget as HTMLInputElement).value)}
-				/>
-				<button type="button" class="search-kbd mono" onclick={() => (commandOpen = true)} aria-label="Open command palette">
-					⌘K
-				</button>
-			</div>
-		</div>
-
 		<main class="main-content stack" style:--stack-gap="var(--space-8)">
 		{#if activeTab === 'discover'}
 			{#if featured}
@@ -388,6 +370,7 @@
 	.app-shell {
 		position: relative;
 		display: flex;
+		flex-direction: column;
 		min-height: 100dvh;
 		background: #0a0a0a;
 		color: #f0f0f0;
@@ -395,8 +378,11 @@
 
 	.workspace {
 		flex: 1;
+		width: min(100% - 2rem, var(--container-max));
+		margin-inline: auto;
 		min-width: 0;
-		padding: 0.9rem clamp(1rem, 2.5vw, 2rem) 4rem;
+		padding-top: 1rem;
+		padding-bottom: 4rem;
 	}
 
 	.workspace-search {
